@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Car,
-  Repeat,
-  Tag,
-  BookOpen,
+  Gauge,
+  ShieldCheck,
+  FileSpreadsheet,
+  FileText,
+  FileCheck,
   ArrowRight,
-  CheckCircle2,
-  Sparkles,
+  Check,
   ChevronLeft,
   ChevronRight,
+  type LucideIcon,
 } from 'lucide-react';
 import { useLeadStore, LeadIntent } from '@/store/useLeadStore';
 
@@ -30,86 +31,91 @@ interface QuickAction {
   perks: string[];
   cta: string;
   intent: LeadIntent;
-  Icon: typeof Car;
+  Icon: LucideIcon;
   badge?: string;
+  BadgeIcon?: LucideIcon;
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
   {
-    id: 'test-drive',
-    tag: 'VIP ACCESS',
-    subTag: 'DOORSTEP OR SHOWROOM',
-    title: 'BOOK A VIP TEST DRIVE',
-    description: 'Skip the showroom queue. Experience the performance, hybrid efficiency, and prestige of your favorite Toyota first-hand.',
-    pillsTitle: 'AVAILABLE FLEET READY FOR DRIVE',
+    id: 'exchange',
+    tag: 'TOYOTA U-TRUST',
+    subTag: 'MULTI-BRAND CAR TRADE-IN',
+    title: 'EXCHANGE & UPGRADE',
+    description: 'Trade in any car make or model for a brand-new Toyota. Receive a transparent 203-point doorstep valuation, instant exchange bonus deduction, and guaranteed Kerala MVD ownership transfer.',
+    pillsTitle: 'TRANSPARENT 3-STEP APPRAISAL',
     pills: [
-      { label: 'Innova Hycross' },
-      { label: 'Fortuner Legender' },
-      { label: 'Hyryder Hybrid' },
-      { label: 'Hilux 4x4' },
-      { label: 'Glanza' },
+      { label: '1. 203-Point Inspection' },
+      { label: '2. Spot Exchange Bonus' },
+      { label: '3. Legal Form 29/30 Transfer' },
     ],
-    perks: ['Same-Day Slot Guarantee', 'Doorstep Delivery Available', 'Product Specialist Walkthrough'],
-    cta: 'SCHEDULE TEST DRIVE',
-    intent: 'TEST_DRIVE',
-    Icon: Car,
-    badge: 'PRIORITY SLOTS',
+    perks: ['Any Make & Model Accepted', 'Direct Down-Payment Offset', 'Kerala MVD Transfer Guarantee'],
+    cta: 'GET VEHICLE VALUATION',
+    intent: 'EXCHANGE',
+    Icon: ShieldCheck,
+    badge: 'U-TRUST GUARANTEE',
+    BadgeIcon: ShieldCheck,
   },
   {
-    id: 'exchange',
-    tag: 'BEST VALUE',
-    subTag: 'MULTI-BRAND TRADE-IN',
-    title: 'EXCHANGE & UPGRADE',
-    description: 'Upgrade your current car into a brand-new Toyota. Receive a transparent, top-of-market valuation in under 30 minutes with instant paperwork.',
-    pillsTitle: 'TRANSPARENT 3-STEP VALUATION',
+    id: 'test-drive',
+    tag: 'OFFICIAL DEMO FLEET',
+    subTag: 'DOORSTEP OR SHOWROOM EXPERIENCE',
+    title: 'BOOK A TEST DRIVE',
+    description: 'Experience Toyota Hybrid Synergy Drive, legendary Fortuner 4x4 capability, or premium Glanza comfort first-hand. Delivered directly to your home or office across Kerala with a product specialist.',
+    pillsTitle: 'KERALA DEMO FLEET READY FOR DRIVE',
     pills: [
-      { label: '1. 15-Min Doorstep Check' },
-      { label: '2. Instant Market Price' },
-      { label: '3. Immediate Key Handover' },
+      { label: 'Innova Hycross Strong Hybrid' },
+      { label: 'Fortuner 4x4' },
+      { label: 'Hyryder Hybrid' },
+      { label: 'Hilux 4x4' },
+      { label: 'Toyota Glanza' },
     ],
-    perks: ['Any Make & Model Accepted', 'Zero Ownership Transfer Hassle', 'Up to ₹50,000 Exchange Bonus'],
-    cta: 'GET CAR VALUATION',
-    intent: 'EXCHANGE',
-    Icon: Repeat,
-    badge: 'TOP VALUATION',
+    perks: ['Home & Office Doorstep Slots', 'Hybrid Real-Mileage Route Demo', 'Dedicated Product Specialist'],
+    cta: 'SCHEDULE TEST DRIVE',
+    intent: 'TEST_DRIVE',
+    Icon: Gauge,
+    badge: 'PRIORITY DEMO SLOTS',
+    BadgeIcon: Gauge,
   },
   {
     id: 'price-list',
-    tag: '2026 PRICING',
-    subTag: 'KERALA ON-ROAD SHEET',
-    title: 'ON-ROAD PRICE LIST & EMI',
-    description: 'Access official Kochi, Trivandrum, and Thrissur on-road pricing sheets with complete RTO tax breakdowns, insurance tiers, and customized EMI schemes.',
-    pillsTitle: 'INSTANT PRICE BREAKDOWNS',
+    tag: 'KERALA ON-ROAD PRICING',
+    subTag: 'DISTRICT RTO BREAKDOWN & TFS FINANCE',
+    title: 'ON-ROAD PRICE & EMI',
+    description: 'Get verified Kerala on-road quotations for your district RTO with exact motor vehicle tax slabs (13% / 16% / 21%), insurance packages, and customized Toyota Financial EMI plans.',
+    pillsTitle: 'TRANSPARENT COST BREAKDOWN',
     pills: [
-      { label: 'Ex-Showroom vs On-Road' },
-      { label: 'Kerala RTO & Taxes' },
-      { label: 'Low EMI Schemes' },
-      { label: 'Festive Benefits' },
+      { label: 'District RTO Tax Slabs' },
+      { label: 'Toyota Financial EMI' },
+      { label: 'TCS & Fastag Rates' },
+      { label: 'Zero Hidden Handling Fees' },
     ],
-    perks: ['100% Verified Dealer Pricing', 'Zero Hidden Registration Fees', 'Instant Delivery to WhatsApp'],
+    perks: ['100% Itemized MVD Pricing', 'Low TFS Interest Schemes', 'Instant Delivery to WhatsApp'],
     cta: 'VIEW ON-ROAD PRICE LIST',
     intent: 'PRICE_LIST',
-    Icon: Tag,
-    badge: 'LATEST OFFERS',
+    Icon: FileSpreadsheet,
+    badge: 'MVD 2026 TAX RATES',
+    BadgeIcon: FileSpreadsheet,
   },
   {
     id: 'brochure',
-    tag: 'DIGITAL SPECS',
-    subTag: 'OFFICIAL FLEET BROCHURES',
-    title: 'DOWNLOAD DIGITAL BROCHURE',
-    description: 'Get high-resolution official model brochures packed with comprehensive technical specs, hybrid synergy drive schematics, safety features, and genuine accessories.',
-    pillsTitle: 'BROCHURE CONTENTS',
+    tag: 'OFFICIAL TECHNICAL SPECS',
+    subTag: '2026 MODEL YEAR CATALOGS',
+    title: 'SPEC BROCHURES & TRIM GUIDE',
+    description: 'Download comprehensive official Toyota Bharat catalogs packed with technical engine outputs, Kerala variant feature matrices (GX, VX, ZX(O)), safety ratings, and accessories.',
+    pillsTitle: 'TECHNICAL DOCUMENTATION',
     pills: [
-      { label: 'Technical Engine Specs' },
-      { label: 'Interior Trims & Dimensions' },
+      { label: 'Variant-by-Variant Comparison' },
+      { label: 'Hybrid Battery & Warranty' },
       { label: 'Toyota Safety Sense ADAS' },
-      { label: 'Color Palette' },
+      { label: 'Color Swatches & Dimensions' },
     ],
-    perks: ['Official Toyota Bharat Specs', 'High-Res Digital Catalog', 'Instant PDF Download'],
+    perks: ['Official Toyota Kirloskar Specs', 'High-Res Digital Catalog', 'Instant Direct PDF Download'],
     cta: 'DOWNLOAD BROCHURE',
     intent: 'BROCHURE',
-    Icon: BookOpen,
-    badge: 'OFFICIAL CATALOG',
+    Icon: FileText,
+    badge: 'OFFICIAL FLEET SPECS',
+    BadgeIcon: FileCheck,
   },
 ];
 
@@ -159,11 +165,17 @@ export default function BannerSlider() {
       .then((res) => res.json())
       .then((data) => {
         if (data && Array.isArray(data.heroCards) && data.heroCards.length > 0) {
-          const iconMap: Record<string, typeof Car> = {
-            TEST_DRIVE: Car,
-            EXCHANGE: Repeat,
-            PRICE_LIST: Tag,
-            BROCHURE: BookOpen,
+          const iconMap: Record<string, LucideIcon> = {
+            TEST_DRIVE: Gauge,
+            EXCHANGE: ShieldCheck,
+            PRICE_LIST: FileSpreadsheet,
+            BROCHURE: FileText,
+          };
+          const badgeIconMap: Record<string, LucideIcon> = {
+            TEST_DRIVE: Gauge,
+            EXCHANGE: ShieldCheck,
+            PRICE_LIST: FileSpreadsheet,
+            BROCHURE: FileCheck,
           };
           const mapped: QuickAction[] = data.heroCards.map((c: {
             id: string;
@@ -188,8 +200,9 @@ export default function BannerSlider() {
             perks: c.perks,
             cta: c.cta,
             intent: c.intent,
-            Icon: iconMap[c.intent] || Car,
+            Icon: iconMap[c.intent] || Gauge,
             badge: c.badge || undefined,
+            BadgeIcon: badgeIconMap[c.intent] || ShieldCheck,
           }));
           setActionCards(mapped);
         }
@@ -344,7 +357,7 @@ export default function BannerSlider() {
               }}
             >
               {actionCards.map((action, idx) => {
-                const { Icon } = action;
+                const { Icon, BadgeIcon } = action;
                 const isActive = currentIndex === idx;
 
                 return (
@@ -369,9 +382,9 @@ export default function BannerSlider() {
                       duration: 0.35,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className={`relative shrink-0 rounded-none border transition-all duration-500 ease-[0.25,1,0.5,1] overflow-hidden p-4 sm:p-6 md:p-8 flex flex-col justify-between touch-pan-y select-none ${
+                    className={`relative shrink-0 rounded-2xl sm:rounded-[22px] border transition-all duration-500 ease-[0.25,1,0.5,1] overflow-hidden p-5 sm:p-7 md:p-8 flex flex-col justify-between touch-pan-y select-none ${
                       isActive
-                        ? 'border-white/20 bg-gradient-to-b from-white/[0.06] via-black/90 to-black/95 backdrop-blur-2xl shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_40px_rgba(235,10,30,0.08),inset_0_1px_0_0_rgba(255,255,255,0.18)] z-20 cursor-pointer'
+                        ? 'border-white/20 bg-gradient-to-b from-white/[0.08] via-black/90 to-black/95 backdrop-blur-2xl shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_40px_rgba(235,10,30,0.08),inset_0_1px_0_0_rgba(255,255,255,0.18)] z-20 cursor-pointer'
                         : 'border-white/10 bg-black/60 backdrop-blur-md shadow-lg z-10 cursor-pointer hover:opacity-75 hover:border-white/20'
                     }`}
                     style={{
@@ -382,7 +395,7 @@ export default function BannerSlider() {
                   >
                     {/* Ambient Interior Depth Glow */}
                     <div
-                      className={`absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-[#eb0a1e]/[0.06] transition-opacity duration-700 pointer-events-none ${
+                      className={`absolute inset-0 rounded-2xl sm:rounded-[22px] bg-gradient-to-br from-white/[0.04] via-transparent to-[#eb0a1e]/[0.06] transition-opacity duration-700 pointer-events-none ${
                         isActive ? 'opacity-100' : 'opacity-0'
                       }`}
                     />
@@ -391,7 +404,7 @@ export default function BannerSlider() {
                     <div className="relative z-10">
                       <div className="flex items-center justify-between mb-3 sm:mb-4">
                         <div className="flex items-center gap-2.5 sm:gap-3">
-                          {/* Architectural Squircle Badge */}
+                          {/* Automotive Precision Icon Container */}
                           <div
                             className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all duration-500 shrink-0 ${
                               isActive
@@ -399,7 +412,7 @@ export default function BannerSlider() {
                                 : 'border border-white/10 bg-white/[0.03] text-white/70'
                             }`}
                           >
-                            <Icon size={isMobile ? 18 : 22} strokeWidth={1.6} />
+                            <Icon size={isMobile ? 18 : 22} strokeWidth={1.8} />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -417,8 +430,12 @@ export default function BannerSlider() {
                         </div>
 
                         {action.badge && (
-                          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[9px] font-display font-bold tracking-[0.2em] uppercase bg-white/[0.05] border border-white/10 text-white/80">
-                            <Sparkles size={10} className="text-[#eb0a1e]" />
+                          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 text-[9px] font-display font-bold tracking-[0.18em] uppercase rounded-full bg-white/[0.06] border border-white/15 text-white/85 shadow-sm">
+                            {BadgeIcon ? (
+                              <BadgeIcon size={11} strokeWidth={2} className="text-[#eb0a1e]" />
+                            ) : (
+                              <Icon size={11} strokeWidth={2} className="text-[#eb0a1e]" />
+                            )}
                             {action.badge}
                           </span>
                         )}
@@ -430,7 +447,7 @@ export default function BannerSlider() {
                       </h3>
 
                       {/* Card Description */}
-                      <p className="font-sans text-xs sm:text-sm text-white/70 font-light leading-relaxed mb-3 sm:mb-5 line-clamp-2 sm:line-clamp-none">
+                      <p className="font-sans text-xs sm:text-sm text-white/75 font-light leading-relaxed mb-3 sm:mb-4 line-clamp-2 sm:line-clamp-none">
                         {action.description}
                       </p>
 
@@ -443,7 +460,7 @@ export default function BannerSlider() {
                           {action.pills.map((pill, pIdx) => (
                             <span
                               key={pIdx}
-                              className="px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9px] sm:text-[10px] font-display font-semibold tracking-wider uppercase bg-white/[0.03] border border-white/10 text-white/80"
+                              className="px-2.5 py-1 text-[9px] sm:text-[10px] font-display font-semibold tracking-wider uppercase rounded-lg bg-white/[0.04] border border-white/15 text-white/85 backdrop-blur-sm"
                             >
                               {pill.label}
                             </span>
@@ -455,11 +472,13 @@ export default function BannerSlider() {
                     {/* Card Footer */}
                     <div className="relative z-10 pt-3 sm:pt-4 border-t border-white/10 mt-auto">
                       {/* Perks */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 mb-3 sm:mb-4 text-[10px] font-display font-medium tracking-wider text-white/60 uppercase">
+                      <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2 mb-3 sm:mb-4 text-[9.5px] sm:text-[10px] font-display font-medium tracking-wider text-white/75 uppercase">
                         {action.perks.map((perk, kIdx) => (
-                          <div key={kIdx} className="flex items-center gap-1.5 truncate">
-                            <CheckCircle2 size={12} className="text-[#eb0a1e] shrink-0" />
-                            <span className="truncate">{perk}</span>
+                          <div key={kIdx} className="flex items-center gap-1.5 shrink-0">
+                            <div className="w-3.5 h-3.5 rounded-full bg-[#eb0a1e]/15 border border-[#eb0a1e]/40 flex items-center justify-center shrink-0">
+                              <Check size={9} strokeWidth={2.6} className="text-[#ff4d5a]" />
+                            </div>
+                            <span className="whitespace-nowrap">{perk}</span>
                           </div>
                         ))}
                       </div>

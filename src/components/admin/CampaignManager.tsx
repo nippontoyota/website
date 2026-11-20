@@ -2,18 +2,19 @@
 
 import { useState } from 'react';
 import {
-  Sparkles,
   Save,
-  CheckCircle2,
+  Check,
   Sliders,
   Megaphone,
   Gift,
   Plus,
   Trash2,
-  Car,
-  Repeat,
-  Tag,
-  BookOpen,
+  Gauge,
+  ShieldCheck,
+  FileSpreadsheet,
+  FileText,
+  Layers,
+  type LucideIcon,
 } from 'lucide-react';
 import { HeroActionCard, CampaignSettings } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
@@ -23,11 +24,11 @@ interface CampaignManagerProps {
   initialCampaigns: CampaignSettings;
 }
 
-const INTENT_ICONS: Record<string, typeof Car> = {
-  TEST_DRIVE: Car,
-  EXCHANGE: Repeat,
-  PRICE_LIST: Tag,
-  BROCHURE: BookOpen,
+const INTENT_ICONS: Record<string, LucideIcon> = {
+  TEST_DRIVE: Gauge,
+  EXCHANGE: ShieldCheck,
+  PRICE_LIST: FileSpreadsheet,
+  BROCHURE: FileText,
 };
 
 export default function CampaignManager({
@@ -205,7 +206,7 @@ export default function CampaignManager({
     }
   };
 
-  const IconComponent = INTENT_ICONS[currentCard.intent] || Car;
+  const IconComponent = INTENT_ICONS[currentCard.intent] || Gauge;
 
   return (
     <div className="space-y-6">
@@ -327,14 +328,14 @@ export default function CampaignManager({
 
             {heroCards.map((card) => {
               const isSelected = card.id === currentCard.id;
-              const Icon = INTENT_ICONS[card.intent] || Car;
+              const Icon = INTENT_ICONS[card.intent] || Gauge;
 
               return (
                 <div
                   key={card.id}
                   onClick={() => setEditingCardId(card.id)}
                   data-selected={isSelected}
-                  className={`admin-campaign-card p-4 border transition-all cursor-pointer flex items-center justify-between ${
+                  className={`admin-campaign-card p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                     isSelected
                       ? 'border-[#eb0a1e] bg-[#eb0a1e]/10 text-white shadow-[0_0_20px_rgba(235,10,30,0.15)]'
                       : 'border-white/10 bg-white/[0.03] text-white/70 hover:border-white/25 hover:text-white'
@@ -352,11 +353,11 @@ export default function CampaignManager({
                   </div>
 
                   {card.enabled ? (
-                    <span className="px-2 py-0.5 text-[8px] font-bold tracking-widest uppercase border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shrink-0">
+                    <span className="px-2 py-0.5 text-[8px] font-bold tracking-widest uppercase rounded-md border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shrink-0">
                       LIVE
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 text-[8px] font-bold tracking-widest uppercase border bg-white/10 text-white/40 border-white/10 shrink-0">
+                    <span className="px-2 py-0.5 text-[8px] font-bold tracking-widest uppercase rounded-md border bg-white/10 text-white/40 border-white/10 shrink-0">
                       OFF
                     </span>
                   )}
@@ -364,9 +365,9 @@ export default function CampaignManager({
               );
             })}
 
-            <div className="p-3 border border-white/10 bg-white/[0.02] text-[11px] text-white/50 leading-relaxed font-light flex items-center gap-2">
-              <Sparkles size={13} className="text-[#eb0a1e] shrink-0" />
-              <span>Cards rotate automatically on the homepage hero banner.</span>
+            <div className="p-3.5 rounded-xl border border-white/10 bg-white/[0.02] text-[11px] text-white/50 leading-relaxed font-light flex items-center gap-2.5">
+              <Layers size={14} className="text-[#eb0a1e] shrink-0" />
+              <span>Cards rotate dynamically on the homepage hero banner.</span>
             </div>
           </div>
 
@@ -523,17 +524,19 @@ export default function CampaignManager({
                 <div className="space-y-2">
                   {currentCard.perks.map((perk, kIdx) => (
                     <div key={kIdx} className="flex items-center gap-2">
-                      <CheckCircle2 size={14} className="text-[#eb0a1e] shrink-0" />
+                      <div className="w-4 h-4 rounded-full bg-[#eb0a1e]/15 border border-[#eb0a1e]/40 flex items-center justify-center shrink-0">
+                        <Check size={10} strokeWidth={2.5} className="text-[#ff4d5a]" />
+                      </div>
                       <input
                         type="text"
                         value={perk}
                         onChange={(e) => updatePerk(kIdx, e.target.value)}
-                        className="flex-1 px-3 py-1.5 bg-white/[0.03] border border-white/10 text-xs text-white/80 outline-none"
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-xs text-white/85 outline-none focus:border-[#eb0a1e]"
                       />
                       <button
                         type="button"
                         onClick={() => removePerk(kIdx)}
-                        className="text-white/40 hover:text-red-400"
+                        className="text-white/40 hover:text-red-400 p-1"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -864,7 +867,9 @@ export default function CampaignManager({
               </label>
               {campaigns.exitIntentOffer.perkDetails.map((perk, pIdx) => (
                 <div key={pIdx} className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-[#eb0a1e] shrink-0" />
+                  <div className="w-4 h-4 rounded-full bg-[#eb0a1e]/15 border border-[#eb0a1e]/40 flex items-center justify-center shrink-0">
+                    <Check size={10} strokeWidth={2.5} className="text-[#ff4d5a]" />
+                  </div>
                   <input
                     type="text"
                     value={perk}

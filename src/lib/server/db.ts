@@ -198,42 +198,7 @@ const INITIAL_BRANCHES: BranchLocation[] = [
   },
 ];
 
-const INITIAL_LEADS: LeadRecord[] = [
-  {
-    id: 'lead-1',
-    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    name: 'Rahul Nair',
-    phone: '+91 98470 54321',
-    leadType: 'TEST_DRIVE',
-    targetCar: 'Innova Hycross',
-    location: 'Kochi — Kalamassery',
-    status: 'NEW',
-    notes: 'Interested in ZX(O) Strong Hybrid. Requested doorstep test drive in Kakkanad.',
-  },
-  {
-    id: 'lead-2',
-    createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-    name: 'Anjali Menon',
-    phone: '+91 97451 88990',
-    leadType: 'EXCHANGE',
-    targetCar: 'Fortuner Legender',
-    currentCar: '2019 Hyundai Creta SX (O) Diesel AT',
-    location: 'Trivandrum',
-    status: 'CONTACTED',
-    notes: 'Valuation team dispatched for home assessment.',
-  },
-  {
-    id: 'lead-3',
-    createdAt: new Date(Date.now() - 3600000 * 18).toISOString(),
-    name: 'Dr. George Thomas',
-    phone: '+91 94472 11223',
-    leadType: 'PRICE_LIST',
-    targetCar: 'All-New Camry',
-    location: 'Thrissur',
-    status: 'TEST_DRIVE_SCHEDULED',
-    notes: 'Sent Kerala on-road sheet to WhatsApp. Test drive booked for Saturday 11 AM.',
-  },
-];
+const INITIAL_LEADS: LeadRecord[] = [];
 
 const INITIAL_RTO_CONFIG: RegionalRTOConfig = {
   lastUpdated: new Date().toISOString(),
@@ -500,9 +465,8 @@ export async function getStoreData(forceFresh = false): Promise<NipponStoreData>
         if (cfg.socialLinks && Array.isArray(cfg.socialLinks)) parsed.socialLinks = cfg.socialLinks;
       }
 
-      const leadRows = leadsRes.data;
-      if (leadRows && Array.isArray(leadRows) && leadRows.length > 0) {
-        parsed.leads = (leadRows as SupabaseLeadRow[]).map(mapRowToLead);
+      if (!leadsRes.error && Array.isArray(leadsRes.data)) {
+        parsed.leads = (leadsRes.data as SupabaseLeadRow[]).map(mapRowToLead);
       }
     } catch (sbErr) {
       // Supabase table may not exist yet or network issue; safely fall back to local store data

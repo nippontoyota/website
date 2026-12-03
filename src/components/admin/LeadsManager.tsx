@@ -521,7 +521,9 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
               <AdminButton variant="secondary" onClick={() => setEditingNotesLead(null)}>
                 Cancel
               </AdminButton>
-              <AdminButton onClick={handleSaveNotes}>Save</AdminButton>
+              <AdminButton variant="success" onClick={handleSaveNotes}>
+                Save
+              </AdminButton>
             </div>
           </div>
         </AdminModal>

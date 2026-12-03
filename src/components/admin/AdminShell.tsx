@@ -19,8 +19,6 @@ import {
   Sun,
   Moon,
   ExternalLink,
-  PanelLeftClose,
-  PanelLeftOpen,
 } from 'lucide-react';
 
 interface AdminShellProps {
@@ -28,13 +26,13 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: '/team-portal/leads', label: 'Customer Leads', icon: Inbox, group: 0 },
-  { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car, group: 1 },
-  { href: '/team-portal/pricing', label: 'Pricing & RTO', icon: IndianRupee, group: 1 },
-  { href: '/team-portal/brochures', label: 'Brochures', icon: BookOpen, group: 1 },
-  { href: '/team-portal/campaigns', label: 'Hero & Banners', icon: Megaphone, group: 2 },
-  { href: '/team-portal/branches', label: 'Branches', icon: MapPin, group: 2 },
-  { href: '/team-portal/socials', label: 'Social Links', icon: Share2, group: 2 },
+  { href: '/team-portal/leads', label: 'Customer Leads', icon: Inbox },
+  { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car },
+  { href: '/team-portal/pricing', label: 'Pricing & RTO', icon: IndianRupee },
+  { href: '/team-portal/brochures', label: 'Brochures', icon: BookOpen },
+  { href: '/team-portal/campaigns', label: 'Hero & Banners', icon: Megaphone },
+  { href: '/team-portal/branches', label: 'Branches', icon: MapPin },
+  { href: '/team-portal/socials', label: 'Social Links', icon: Share2 },
 ];
 
 const THEME_KEY = 'nippon_admin_theme_v2';
@@ -65,7 +63,6 @@ export default function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [pendingNav, setPendingNav] = useState<{ href: string; fromPathname: string } | null>(null);
@@ -97,90 +94,62 @@ export default function AdminShell({ children }: AdminShellProps) {
     }
   };
 
-  const renderNavItems = (groupPrefix: string, isCompact: boolean, onNavigate?: () => void) => (
+  const renderNavItems = (groupPrefix: string, onNavigate?: () => void) => (
     <LayoutGroup id={groupPrefix}>
       <nav
-        className="space-y-0.5 flex-1 overflow-y-auto scrollbar-none py-1"
+        className="space-y-0.5"
         onMouseLeave={() => setHoveredHref(null)}
       >
-        {NAV_ITEMS.map((item, idx) => {
-          const { icon: Icon, href, label, group } = item;
-          const prevGroup = idx > 0 ? NAV_ITEMS[idx - 1].group : group;
-          const needsDivider = idx > 0 && group !== prevGroup;
+        {NAV_ITEMS.map(({ icon: Icon, href, label }) => {
           const isActive =
             effectivePathname === href ||
             effectivePathname === href.replace('/team-portal', '/admin');
           const isHovered = hoveredHref === href && !isActive;
 
           return (
-            <div
-              key={href}
-              className={
-                needsDivider
-                  ? 'pt-2.5 mt-2.5 border-t border-[var(--adm-border)]'
-                  : ''
-              }
-            >
-              <motion.div whileTap={{ scale: 0.98 }}>
-                <Link
-                  href={href}
-                  prefetch={true}
-                  title={isCompact ? label : undefined}
-                  onMouseEnter={() => setHoveredHref(href)}
-                  onClick={() => {
-                    if (effectivePathname !== href) {
-                      setPendingNav({ href, fromPathname: pathname });
-                    }
-                    onNavigate?.();
-                  }}
-                  className={`relative flex items-center ${
-                    isCompact ? 'justify-center px-2' : 'gap-3 px-3'
-                  } py-2.5 rounded-xl text-[13px] transition-colors duration-100 ${
-                    isActive
-                      ? 'font-semibold text-[var(--adm-nav-active-fg)]'
-                      : 'font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
-                  }`}
-                >
-                  {isHovered && (
-                    <motion.div
-                      layoutId={`${groupPrefix}-hover`}
-                      className="absolute inset-0 rounded-xl pointer-events-none"
-                      style={{ backgroundColor: 'var(--adm-hover)' }}
-                      transition={{ type: 'spring', stiffness: 650, damping: 42, mass: 0.3 }}
-                    />
-                  )}
-
-                  {isActive && (
-                    <motion.div
-                      layoutId={`${groupPrefix}-active`}
-                      className="absolute inset-0 rounded-xl pointer-events-none border border-[#eb0a1e]/15"
-                      style={{ backgroundColor: 'var(--adm-nav-active-bg)' }}
-                      transition={{ type: 'spring', stiffness: 750, damping: 46, mass: 0.3 }}
-                    />
-                  )}
-
-                  <Icon
-                    size={17}
-                    strokeWidth={isActive ? 2.1 : 1.75}
-                    className="relative z-10 shrink-0"
+            <motion.div key={href} whileTap={{ scale: 0.98 }}>
+              <Link
+                href={href}
+                prefetch={true}
+                onMouseEnter={() => setHoveredHref(href)}
+                onClick={() => {
+                  if (effectivePathname !== href) {
+                    setPendingNav({ href, fromPathname: pathname });
+                  }
+                  onNavigate?.();
+                }}
+                className={`relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] transition-colors duration-100 ${
+                  isActive
+                    ? 'font-semibold text-[var(--adm-nav-active-fg)]'
+                    : 'font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
+                }`}
+              >
+                {isHovered && (
+                  <motion.div
+                    layoutId={`${groupPrefix}-hover`}
+                    className="absolute inset-0 rounded-xl pointer-events-none"
+                    style={{ backgroundColor: 'var(--adm-hover)' }}
+                    transition={{ type: 'spring', stiffness: 650, damping: 42, mass: 0.3 }}
                   />
+                )}
 
-                  <AnimatePresence initial={false}>
-                    {!isCompact && (
-                      <motion.span
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: 'auto' }}
-                        exit={{ opacity: 0, width: 0 }}
-                        transition={{ duration: 0.14 }}
-                        className="relative z-10 whitespace-nowrap overflow-hidden"
-                      >
-                        {label}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </Link>
-              </motion.div>
-            </div>
+                {isActive && (
+                  <motion.div
+                    layoutId={`${groupPrefix}-active`}
+                    className="absolute inset-0 rounded-xl pointer-events-none border border-[#eb0a1e]/15"
+                    style={{ backgroundColor: 'var(--adm-nav-active-bg)' }}
+                    transition={{ type: 'spring', stiffness: 750, damping: 46, mass: 0.3 }}
+                  />
+                )}
+
+                <Icon
+                  size={16}
+                  strokeWidth={isActive ? 2.1 : 1.75}
+                  className="relative z-10 shrink-0"
+                />
+                <span className="relative z-10 whitespace-nowrap">{label}</span>
+              </Link>
+            </motion.div>
           );
         })}
       </nav>
@@ -195,22 +164,14 @@ export default function AdminShell({ children }: AdminShellProps) {
     >
       {/* Mobile Compact Floating Top Bar */}
       <header className="md:hidden mx-3 mt-3 px-3.5 h-12 rounded-2xl adm-surface flex items-center justify-between shrink-0 z-30">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="p-1.5 rounded-xl text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
-            aria-label="Open menu"
-          >
-            <Menu size={18} />
-          </button>
-          <Link href="/team-portal/leads" className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#eb0a1e]" />
-            <span className="text-sm font-semibold tracking-tight text-[var(--adm-fg)]">
-              Nippon Toyota
-            </span>
-          </Link>
-        </div>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="p-1.5 rounded-xl text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
+          aria-label="Open menu"
+        >
+          <Menu size={18} />
+        </button>
 
         <button
           type="button"
@@ -222,86 +183,44 @@ export default function AdminShell({ children }: AdminShellProps) {
         </button>
       </header>
 
-      {/* Desktop Floating Rounded Sidebar (Matches Wireframe) */}
-      <motion.aside
-        initial={false}
-        animate={{ width: collapsed ? 72 : 232 }}
-        transition={{ type: 'spring', stiffness: 460, damping: 38 }}
-        className="hidden md:flex flex-col shrink-0 m-3 mr-0 rounded-2xl adm-surface p-3 overflow-hidden"
-      >
-        {/* Brand Header */}
-        <div
-          className={`flex items-center ${
-            collapsed ? 'justify-center' : 'justify-between px-1.5'
-          } pb-3 mb-2 border-b border-[var(--adm-border)] shrink-0`}
-        >
-          {!collapsed && (
-            <Link href="/team-portal/leads" className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-[#eb0a1e] shrink-0" />
-              <span className="text-sm font-semibold tracking-tight text-[var(--adm-fg)] truncate">
-                Nippon Toyota
-              </span>
-            </Link>
-          )}
+      {/* Desktop Compact Vertically-Centered Floating Sidebar */}
+      <aside className="hidden md:flex flex-col w-52 shrink-0 m-3 mr-0 self-center max-h-[calc(100dvh-1.5rem)] rounded-2xl adm-surface p-2.5 overflow-y-auto scrollbar-none">
+        {renderNavItems('desktop-nav')}
 
-          <button
-            type="button"
-            onClick={() => setCollapsed(!collapsed)}
-            className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors cursor-pointer shrink-0"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          </button>
-        </div>
-
-        {/* Navigation Links */}
-        {renderNavItems('desktop-nav', collapsed)}
-
-        {/* Bottom Utilities inside Floating Sidebar */}
-        <div className="pt-2.5 mt-2 border-t border-[var(--adm-border)] space-y-1 shrink-0">
+        <div className="pt-2 mt-2 border-t border-[var(--adm-border)] space-y-0.5 shrink-0">
           <Link
             href="/"
             target="_blank"
-            title={collapsed ? 'Open Live Website' : undefined}
-            className={`flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
-            } py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors`}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors"
           >
             <ExternalLink size={15} className="shrink-0" />
-            {!collapsed && <span>Live Site</span>}
+            <span>Live Site</span>
           </Link>
 
           <button
             type="button"
             onClick={toggleTheme}
-            title={collapsed ? `Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode` : undefined}
-            className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
-            } py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors cursor-pointer`}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
           >
             {theme === 'dark' ? (
               <Sun size={15} className="text-amber-400 shrink-0" />
             ) : (
               <Moon size={15} className="shrink-0" />
             )}
-            {!collapsed && <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>}
+            <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            title={collapsed ? 'Sign out' : undefined}
-            className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
-            } py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer`}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
           >
             <LogOut size={15} className="shrink-0" />
-            {!collapsed && <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>}
+            <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
           </button>
         </div>
-      </motion.aside>
+      </aside>
 
       {/* Mobile Floating Drawer */}
       <AnimatePresence>
@@ -311,37 +230,32 @@ export default function AdminShell({ children }: AdminShellProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-50 md:hidden backdrop-blur-sm flex p-3"
+            className="fixed inset-0 z-50 md:hidden backdrop-blur-sm flex items-center p-3"
             style={{ backgroundColor: 'var(--adm-modal-backdrop)' }}
             onClick={() => setMobileOpen(false)}
           >
             <motion.div
-              initial={{ x: -280, opacity: 0.8 }}
+              initial={{ x: -260, opacity: 0.8 }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: -280, opacity: 0.8 }}
+              exit={{ x: -260, opacity: 0.8 }}
               transition={{ type: 'spring', stiffness: 460, damping: 38 }}
-              className="w-64 max-w-[82vw] rounded-2xl adm-surface p-3.5 flex flex-col justify-between h-full shadow-2xl"
+              className="w-60 max-w-[82vw] max-h-[90dvh] rounded-2xl adm-surface p-3 flex flex-col shadow-2xl overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--adm-border)]">
-                <div className="flex items-center gap-2 px-1">
-                  <span className="w-2 h-2 rounded-full bg-[#eb0a1e]" />
-                  <span className="text-sm font-semibold text-[var(--adm-fg)]">
-                    Nippon Toyota
-                  </span>
-                </div>
+              <div className="flex justify-end pb-1.5">
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   className="p-1.5 rounded-lg text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]"
+                  aria-label="Close menu"
                 >
                   <X size={17} />
                 </button>
               </div>
 
-              {renderNavItems('mobile-nav', false, () => setMobileOpen(false))}
+              {renderNavItems('mobile-nav', () => setMobileOpen(false))}
 
-              <div className="pt-2.5 mt-2 border-t border-[var(--adm-border)] space-y-1">
+              <div className="pt-2 mt-2 border-t border-[var(--adm-border)] space-y-0.5">
                 <Link
                   href="/"
                   target="_blank"

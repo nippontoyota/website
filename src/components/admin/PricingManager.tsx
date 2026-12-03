@@ -3,7 +3,6 @@
 import { useState, Fragment } from 'react';
 import {
   IndianRupee,
-  Save,
   Calculator,
   ChevronDown,
   ChevronUp,
@@ -143,11 +142,11 @@ export default function PricingManager({
         actions={
           activeTab !== 'calculator' && (
             <AdminButton
+              variant="success"
               onClick={activeTab === 'matrix' ? handleSaveVehicles : handleSaveRtoConfig}
               disabled={saving}
             >
-              <Save size={14} />
-              <span>{saving ? 'Saving...' : activeTab === 'matrix' ? 'Save Prices' : 'Save Tax Rules'}</span>
+              {saving ? 'Saving...' : 'Save'}
             </AdminButton>
           )
         }

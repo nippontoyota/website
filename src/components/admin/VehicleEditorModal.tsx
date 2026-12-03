@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import {
-  Save,
   Upload,
   Plus,
   Trash2,
@@ -822,9 +821,8 @@ export default function VehicleEditorModal({
           <AdminButton type="button" variant="secondary" onClick={onClose}>
             Cancel
           </AdminButton>
-          <AdminButton type="submit" disabled={saving}>
-            <Save size={15} />
-            <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+          <AdminButton type="submit" variant="success" disabled={saving}>
+            {saving ? 'Saving...' : 'Save'}
           </AdminButton>
         </div>
       </form>

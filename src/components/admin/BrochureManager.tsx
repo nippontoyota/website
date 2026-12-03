@@ -205,7 +205,11 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                       className="adm-input w-full px-2.5 py-1.5 text-xs font-mono"
                     />
                     <div className="flex items-center gap-1.5">
-                      <AdminButton className="py-1 px-2.5 text-xs" onClick={() => handleSaveUrl(v.id)}>
+                      <AdminButton
+                        variant="success"
+                        className="py-1 px-2.5 text-xs"
+                        onClick={() => handleSaveUrl(v.id)}
+                      >
                         Save
                       </AdminButton>
                       <AdminButton

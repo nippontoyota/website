@@ -33,7 +33,7 @@ export function AdminButton({
   children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 }) {
   const styles = {
     primary:
@@ -44,6 +44,8 @@ export function AdminButton({
       'bg-transparent hover:bg-[var(--adm-hover)] text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] border border-transparent',
     danger:
       'bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/25',
+    success:
+      'bg-emerald-600 hover:bg-emerald-700 text-white border border-transparent shadow-xs disabled:opacity-50',
   };
 
   return (

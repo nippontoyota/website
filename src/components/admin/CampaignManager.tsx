@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import {
-  Save,
   Megaphone,
   Gift,
   LayoutGrid,
@@ -151,9 +150,8 @@ export default function CampaignManager({
       <AdminPageHeader
         title="Hero & Banners"
         actions={
-          <AdminButton onClick={saveAction} disabled={saving}>
-            <Save size={14} />
-            <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+          <AdminButton variant="success" onClick={saveAction} disabled={saving}>
+            {saving ? 'Saving...' : 'Save'}
           </AdminButton>
         }
       />

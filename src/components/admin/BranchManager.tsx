@@ -9,7 +9,6 @@ import {
   Edit3,
   Trash2,
   ExternalLink,
-  Save,
   Search,
 } from 'lucide-react';
 import { BranchLocation } from '@/lib/types/admin';
@@ -420,9 +419,8 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
               <AdminButton type="button" variant="secondary" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </AdminButton>
-              <AdminButton type="submit" disabled={saving}>
-                <Save size={14} />
-                <span>{saving ? 'Saving...' : 'Save Branch'}</span>
+              <AdminButton type="submit" variant="success" disabled={saving}>
+                {saving ? 'Saving...' : 'Save'}
               </AdminButton>
             </div>
           </form>

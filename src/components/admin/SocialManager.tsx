@@ -5,7 +5,6 @@ import {
   Plus,
   Trash2,
   ExternalLink,
-  Save,
   Share2,
 } from 'lucide-react';
 import { SocialLink, SocialPlatform } from '@/lib/types/admin';
@@ -277,14 +276,13 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-all cursor-pointer disabled:opacity-50 ${
+                    className={`inline-flex items-center justify-center rounded-lg px-3.5 py-1.5 text-xs font-medium text-white transition-all cursor-pointer disabled:opacity-50 ${
                       isDirty
                         ? 'bg-emerald-600 hover:bg-emerald-700 shadow-xs'
                         : 'bg-emerald-600/85 hover:bg-emerald-600'
                     }`}
                   >
-                    <Save size={12} />
-                    <span>{isSaving ? 'Saving...' : 'Save'}</span>
+                    {isSaving ? 'Saving...' : 'Save'}
                   </button>
                 </div>
               </form>
@@ -347,14 +345,9 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
               <AdminButton type="button" variant="secondary" onClick={() => setIsAddOpen(false)}>
                 Cancel
               </AdminButton>
-              <button
-                type="submit"
-                disabled={adding}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-4 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
-              >
-                <Save size={14} />
-                <span>{adding ? 'Saving...' : 'Save'}</span>
-              </button>
+              <AdminButton type="submit" variant="success" disabled={adding}>
+                {adding ? 'Saving...' : 'Save'}
+              </AdminButton>
             </div>
           </form>
         </AdminModal>

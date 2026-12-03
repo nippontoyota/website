@@ -35,10 +35,23 @@ const LEAD_TYPES = [
   { key: 'TEST_DRIVE', label: 'Test Drive' },
   { key: 'EXCHANGE', label: 'Exchange' },
   { key: 'PRICE_LIST', label: 'Price Sheet' },
+  { key: 'EMI_CHECK', label: 'EMI Check' },
   { key: 'BROCHURE', label: 'Brochure' },
+  { key: 'SALES', label: 'Sales' },
   { key: 'EXIT_OFFER', label: 'Offer' },
   { key: 'SERVICE', label: 'Service' },
 ];
+
+const LEAD_TYPE_LABELS: Record<string, string> = {
+  SALES: 'Sales',
+  TEST_DRIVE: 'Test Drive',
+  EXCHANGE: 'Exchange',
+  PRICE_LIST: 'Price Sheet',
+  EMI_CHECK: 'EMI Check',
+  BROCHURE: 'Brochure',
+  EXIT_OFFER: 'Offer',
+  SERVICE: 'Service',
+};
 
 const cleanDisplayNote = (note?: string) => {
   if (!note) return null;
@@ -272,21 +285,23 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
       {/* Full-Width Leads Table */}
       <div className="adm-surface rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-center text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[var(--adm-border)] text-xs font-medium text-[var(--adm-fg-subtle)] bg-[var(--adm-surface-muted)]">
-                <th className="py-2.5 px-3.5">Date</th>
-                <th className="py-2.5 px-3.5">Customer</th>
-                <th className="py-2.5 px-3.5">Phone</th>
-                <th className="py-2.5 px-3.5">Model</th>
-                <th className="py-2.5 px-3.5">Type</th>
-                <th className="py-2.5 px-3.5">Status</th>
-                <th className="py-2.5 px-3.5 text-right">Actions</th>
+              <tr className="border-b border-[var(--adm-border-strong)] text-xs font-bold text-[var(--adm-fg)] bg-[var(--adm-surface-muted)]">
+                <th className="py-3 px-3 text-center w-16 whitespace-nowrap">Sl. No.</th>
+                <th className="py-3 px-3.5 text-center whitespace-nowrap">Date</th>
+                <th className="py-3 px-3.5 text-center">Customer</th>
+                <th className="py-3 px-3.5 text-center whitespace-nowrap">Phone</th>
+                <th className="py-3 px-3.5 text-center">Model</th>
+                <th className="py-3 px-3.5 text-center whitespace-nowrap">Type</th>
+                <th className="py-3 px-3.5 text-center whitespace-nowrap">Status</th>
+                <th className="py-3 px-3.5 text-center whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--adm-border)]">
-              {filteredLeads.map((lead) => {
+              {filteredLeads.map((lead, index) => {
                 const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
+                const hasValidPhone = cleanPhone.length >= 6;
                 const waUrl = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(
                   `Hello ${lead.name}, thank you for contacting Nippon Toyota regarding the ${lead.targetCar || 'Toyota range'}. How can we assist you today?`
                 )}`;
@@ -294,73 +309,97 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
 
                 return (
                   <tr key={lead.id} className="hover:bg-[var(--adm-hover)] transition-colors">
-                    <td suppressHydrationWarning className="py-2.5 px-3.5 text-xs text-[var(--adm-fg-subtle)] whitespace-nowrap">
-                      <span className="font-medium text-[var(--adm-fg-muted)]">
-                        {new Date(lead.createdAt).toLocaleDateString()}
-                      </span>
-                      <span suppressHydrationWarning className="ml-1.5">
-                        {new Date(lead.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
+                    <td className="py-3 px-3 text-center font-bold text-xs text-[var(--adm-fg)] tabular-nums whitespace-nowrap align-middle">
+                      {index + 1}
                     </td>
 
-                    <td className="py-2.5 px-3.5">
-                      <div className="font-medium text-[var(--adm-fg)]">{lead.name}</div>
+                    <td suppressHydrationWarning className="py-3 px-3.5 text-center whitespace-nowrap align-middle">
+                      <div className="text-xs font-semibold text-[var(--adm-fg)]">
+                        {new Date(lead.createdAt).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </div>
+                      <div suppressHydrationWarning className="text-[11px] text-[var(--adm-fg-muted)] mt-0.5">
+                        {new Date(lead.createdAt).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-3.5 text-center align-middle">
+                      <div className="font-semibold text-[var(--adm-fg)]">{lead.name}</div>
                       {lead.location && lead.location !== '-' && (
-                        <div className="text-xs text-[var(--adm-fg-subtle)]">{lead.location}</div>
+                        <div className="text-xs text-[var(--adm-fg-muted)] mt-0.5">{lead.location}</div>
                       )}
                       {note && (
-                        <div className="text-xs text-[var(--adm-fg-muted)] italic truncate max-w-sm">
-                          &ldquo;{note}&rdquo;
+                        <div
+                          title={note}
+                          className="text-xs text-[var(--adm-fg-subtle)] truncate max-w-[220px] mx-auto mt-0.5"
+                        >
+                          {note}
                         </div>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-3.5 whitespace-nowrap">
-                      <a
-                        href={`tel:${lead.phone}`}
-                        className="text-sm text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center gap-1.5"
-                      >
-                        <Phone size={12} className="text-[var(--adm-fg-subtle)]" />
-                        <span>{lead.phone}</span>
-                      </a>
+                    <td className="py-3 px-3.5 text-center whitespace-nowrap align-middle">
+                      {hasValidPhone ? (
+                        <a
+                          href={`tel:${lead.phone}`}
+                          className="text-sm font-medium text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center justify-center gap-1.5 tabular-nums transition-colors"
+                        >
+                          <Phone size={12} className="text-[var(--adm-fg-muted)]" />
+                          <span>{lead.phone}</span>
+                        </a>
+                      ) : (
+                        <span className="text-xs font-medium text-[var(--adm-fg-muted)]">
+                          {lead.phone}
+                        </span>
+                      )}
                     </td>
 
-                    <td className="py-2.5 px-3.5">
-                      <div className="font-medium text-[var(--adm-fg)]">
+                    <td className="py-3 px-3.5 text-center align-middle">
+                      <div className="font-semibold text-[var(--adm-fg)]">
                         {lead.targetCar || 'General'}
                       </div>
                       {lead.currentCar && lead.currentCar !== '-' && (
-                        <div className="text-xs text-[var(--adm-fg-subtle)]">
+                        <div className="text-xs text-[var(--adm-fg-muted)] mt-0.5">
                           Trade-in: {lead.currentCar}
                         </div>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-3.5 text-xs text-[var(--adm-fg-muted)] capitalize whitespace-nowrap">
-                      {lead.leadType.toLowerCase().replace('_', ' ')}
+                    <td className="py-3 px-3.5 text-center text-xs font-semibold text-[var(--adm-fg)] whitespace-nowrap align-middle">
+                      {LEAD_TYPE_LABELS[lead.leadType] || lead.leadType.toLowerCase().replace(/_/g, ' ')}
                     </td>
 
-                    <td className="py-2.5 px-3.5">
-                      <AdminSelect
-                        variant="pill"
-                        value={lead.status}
-                        onChange={(val) => handleStatusChange(lead.id, val as LeadStatus)}
-                        options={LEAD_STATUS_OPTIONS}
-                      />
+                    <td className="py-3 px-3.5 text-center align-middle">
+                      <div className="inline-flex justify-center">
+                        <AdminSelect
+                          variant="pill"
+                          value={lead.status}
+                          onChange={(val) => handleStatusChange(lead.id, val as LeadStatus)}
+                          options={LEAD_STATUS_OPTIONS}
+                        />
+                      </div>
                     </td>
 
-                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end gap-1">
-                        <a
-                          href={waUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium adm-badge-success border hover:opacity-90 transition-opacity"
-                          title="Open WhatsApp"
-                        >
-                          <MessageSquare size={12} />
-                          <span>WhatsApp</span>
-                        </a>
+                    <td className="py-3 px-3.5 text-center whitespace-nowrap align-middle">
+                      <div className="inline-flex items-center justify-center gap-1">
+                        {hasValidPhone && (
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium adm-badge-success border hover:opacity-90 transition-opacity"
+                            title="Open WhatsApp"
+                          >
+                            <MessageSquare size={12} />
+                            <span>WhatsApp</span>
+                          </a>
+                        )}
 
                         <button
                           type="button"
@@ -368,7 +407,7 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                             setEditingNotesLead(lead);
                             setNotesText(lead.notes || '');
                           }}
-                          className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
                           title="Edit notes"
                         >
                           <Edit2 size={14} />
@@ -377,7 +416,7 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                         <button
                           type="button"
                           onClick={() => handleDeleteLead(lead.id, lead.name)}
-                          className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--adm-fg-muted)] hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 size={14} />

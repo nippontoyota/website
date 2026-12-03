@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import {
   Plus,
-  Edit3,
   Trash2,
   ExternalLink,
   Save,
@@ -31,48 +30,34 @@ const AVAILABLE_PLATFORMS: SocialPlatform[] = [
 
 export default function SocialManager({ initialSocialLinks }: SocialManagerProps) {
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(initialSocialLinks);
+  const [draftUrls, setDraftUrls] = useState<Record<string, string>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingLink, setEditingLink] = useState<SocialLink | null>(null);
-
+  // Add New Channel Modal State
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [platform, setPlatform] = useState<SocialPlatform>('instagram');
-  const [label, setLabel] = useState('');
-  const [url, setUrl] = useState('');
-  const [handle, setHandle] = useState('');
-  const [enabled, setEnabled] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [label, setLabel] = useState('Instagram');
+  const [url, setUrl] = useState(PLATFORM_CONFIG.instagram.placeholder);
+  const [handle, setHandle] = useState('@nippon.toyota');
+  const [adding, setAdding] = useState(false);
 
   const openAddModal = () => {
-    setEditingLink(null);
     setPlatform('instagram');
     setLabel('Instagram');
     setUrl(PLATFORM_CONFIG.instagram.placeholder);
     setHandle('@nippon.toyota');
-    setEnabled(true);
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (link: SocialLink) => {
-    setEditingLink(link);
-    setPlatform(link.platform);
-    setLabel(link.label);
-    setUrl(link.url);
-    setHandle(link.handle || '');
-    setEnabled(link.enabled);
-    setIsModalOpen(true);
+    setIsAddOpen(true);
   };
 
   const handlePlatformChange = (p: SocialPlatform) => {
     setPlatform(p);
-    if (!editingLink) {
-      const cfg = PLATFORM_CONFIG[p];
-      setLabel(cfg.name);
-      setUrl(cfg.placeholder);
-      if (p === 'whatsapp') setHandle('+91 99461 01111');
-      else if (p === 'facebook') setHandle('Nippon Toyota Kerala');
-      else if (p === 'linkedin') setHandle('Nippon Toyota');
-      else setHandle('@nippon.toyota');
-    }
+    const cfg = PLATFORM_CONFIG[p];
+    setLabel(cfg.name);
+    setUrl(cfg.placeholder);
+    if (p === 'whatsapp') setHandle('+91 99461 01111');
+    else if (p === 'facebook') setHandle('Nippon Toyota Kerala');
+    else if (p === 'linkedin') setHandle('Nippon Toyota');
+    else setHandle('@nippon.toyota');
   };
 
   const handleToggle = async (link: SocialLink) => {
@@ -95,6 +80,39 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
     }
   };
 
+  const handleInlineSave = async (link: SocialLink) => {
+    const nextUrl = (draftUrls[link.id] ?? link.url).trim();
+    if (!nextUrl) {
+      toast.error('Please enter a valid URL');
+      return;
+    }
+
+    setSavingId(link.id);
+    try {
+      const res = await fetch('/api/admin/socials', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: link.id, url: nextUrl }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save');
+
+      setSocialLinks((prev) =>
+        prev.map((s) => (s.id === link.id ? (data.socialLink || { ...s, url: nextUrl }) : s))
+      );
+      setDraftUrls((prev) => {
+        const next = { ...prev };
+        delete next[link.id];
+        return next;
+      });
+      toast.success(`Saved ${link.label}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : `Could not save ${link.label}`);
+    } finally {
+      setSavingId(null);
+    }
+  };
+
   const handleDelete = async (link: SocialLink) => {
     if (!window.confirm(`Remove ${link.label}?`)) return;
 
@@ -112,58 +130,36 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
     }
   };
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleAddChannel = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!label.trim() || !url.trim()) {
-      toast.error('Label and URL are required.');
+    if (!url.trim()) {
+      toast.error('URL is required.');
       return;
     }
 
-    setSaving(true);
+    setAdding(true);
     try {
-      if (editingLink) {
-        const res = await fetch('/api/admin/socials', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: editingLink.id,
-            platform,
-            label,
-            url,
-            handle,
-            enabled,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to update');
+      const res = await fetch('/api/admin/socials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          platform,
+          label: label || PLATFORM_CONFIG[platform].name,
+          url: url.trim(),
+          handle,
+          enabled: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to add');
 
-        setSocialLinks((prev) =>
-          prev.map((s) => (s.id === editingLink.id ? data.socialLink : s))
-        );
-        toast.success(`Updated ${label}`);
-      } else {
-        const res = await fetch('/api/admin/socials', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            platform,
-            label,
-            url,
-            handle,
-            enabled,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to add');
-
-        setSocialLinks((prev) => [...prev, data.socialLink]);
-        toast.success(`Added ${label}`);
-      }
-      setIsModalOpen(false);
+      setSocialLinks((prev) => [...prev, data.socialLink]);
+      toast.success(`Added ${label}`);
+      setIsAddOpen(false);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Save failed');
     } finally {
-      setSaving(false);
+      setAdding(false);
     }
   };
 
@@ -193,35 +189,39 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
           {socialLinks.map((link) => {
             const cfg = PLATFORM_CONFIG[link.platform] || PLATFORM_CONFIG.custom;
+            const currentUrl = draftUrls[link.id] ?? link.url;
+            const isDirty = currentUrl.trim() !== link.url;
+            const isSaving = savingId === link.id;
 
             return (
-              <div
+              <form
                 key={link.id}
-                onClick={() => openEditModal(link)}
-                className="adm-surface adm-card-interactive rounded-xl p-4 sm:p-5 flex flex-col justify-between group"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleInlineSave(link);
+                }}
+                className="adm-surface rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:border-[var(--adm-border-strong)] transition-colors"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-3.5">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-lg adm-surface-muted flex items-center justify-center text-[var(--adm-fg)] shrink-0">
-                        <SocialIcon platform={link.platform} size={20} />
+                <div className="space-y-3">
+                  {/* Top Row: Icon + Name + Green Switch */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-lg adm-surface-muted flex items-center justify-center text-[var(--adm-fg)] shrink-0">
+                        <SocialIcon platform={link.platform} size={18} />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs text-[var(--adm-fg-subtle)] block">
-                          {cfg.name}
-                        </span>
                         <h3 className="text-sm font-semibold text-[var(--adm-fg)] truncate">
                           {link.label}
                         </h3>
+                        <span className="text-[11px] text-[var(--adm-fg-subtle)] block truncate">
+                          {cfg.name}
+                        </span>
                       </div>
                     </div>
 
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleToggle(link);
-                      }}
+                      onClick={() => handleToggle(link)}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors p-0.5 ${
                         link.enabled ? 'bg-emerald-500' : 'bg-[var(--adm-border-strong)]'
                       }`}
@@ -237,89 +237,99 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                     </button>
                   </div>
 
-                  <div className="adm-surface-muted rounded-lg p-3 space-y-1 mb-3.5 text-xs">
-                    {link.handle && (
-                      <div className="font-medium text-[var(--adm-fg)] truncate">
-                        {link.handle}
-                      </div>
-                    )}
+                  {/* Direct Inline URL Input */}
+                  <div>
+                    <input
+                      type="url"
+                      required
+                      value={currentUrl}
+                      onChange={(e) =>
+                        setDraftUrls((prev) => ({ ...prev, [link.id]: e.target.value }))
+                      }
+                      placeholder={cfg.placeholder}
+                      className="adm-input w-full px-3 py-2 text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                {/* Bottom Bar: Status + Open + Delete + Green Save */}
+                <div className="pt-2.5 border-t border-[var(--adm-border)] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <AdminBadge tone={link.enabled ? 'success' : 'neutral'}>
+                      {link.enabled ? 'Live' : 'Off'}
+                    </AdminBadge>
                     <a
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="text-[var(--adm-fg-muted)] hover:text-[#eb0a1e] hover:underline flex items-center gap-1 truncate"
+                      className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]"
+                      title="Open link"
                     >
-                      <span className="truncate">{link.url}</span>
-                      <ExternalLink size={11} className="shrink-0" />
+                      <ExternalLink size={13} />
                     </a>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-[var(--adm-border)] flex items-center justify-between">
-                  <AdminBadge tone={link.enabled ? 'success' : 'neutral'}>
-                    {link.enabled ? 'Live' : 'Hidden'}
-                  </AdminBadge>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-[var(--adm-fg-subtle)] group-hover:text-[var(--adm-fg)] inline-flex items-center gap-1 transition-colors">
-                      <Edit3 size={12} />
-                      <span>Edit</span>
-                    </span>
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(link);
-                      }}
+                      onClick={() => handleDelete(link)}
                       className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
                       title="Delete channel"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
+
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-all cursor-pointer disabled:opacity-50 ${
+                      isDirty
+                        ? 'bg-emerald-600 hover:bg-emerald-700 shadow-xs'
+                        : 'bg-emerald-600/85 hover:bg-emerald-600'
+                    }`}
+                  >
+                    <Save size={12} />
+                    <span>{isSaving ? 'Saving...' : 'Save'}</span>
+                  </button>
                 </div>
-              </div>
+              </form>
             );
           })}
         </div>
       )}
 
-      {isModalOpen && (
+      {/* Simple Add Channel Modal */}
+      {isAddOpen && (
         <AdminModal
-          title={editingLink ? editingLink.label : 'Add Social Link'}
-          onClose={() => setIsModalOpen(false)}
+          title="Add Social Link"
+          onClose={() => setIsAddOpen(false)}
           maxWidth="max-w-md"
         >
-          <form onSubmit={handleSave} className="p-5 space-y-4">
-            {!editingLink && (
-              <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-2">
-                  Platform
-                </label>
-                <div className="grid grid-cols-4 gap-2">
-                  {AVAILABLE_PLATFORMS.map((p) => {
-                    const isSelected = platform === p;
-                    const cfg = PLATFORM_CONFIG[p];
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => handlePlatformChange(p)}
-                        className={`p-2 rounded-lg border text-xs font-medium flex flex-col items-center gap-1 transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600'
-                            : 'border-[var(--adm-border)] text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
-                        }`}
-                      >
-                        <SocialIcon platform={p} size={16} />
-                        <span className="text-[11px] truncate max-w-full">{cfg.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+          <form onSubmit={handleAddChannel} className="p-5 space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-2">
+                Platform
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {AVAILABLE_PLATFORMS.map((p) => {
+                  const isSelected = platform === p;
+                  const cfg = PLATFORM_CONFIG[p];
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => handlePlatformChange(p)}
+                      className={`p-2 rounded-lg border text-xs font-medium flex flex-col items-center gap-1 transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600'
+                          : 'border-[var(--adm-border)] text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
+                      }`}
+                    >
+                      <SocialIcon platform={p} size={16} />
+                      <span className="text-[11px] truncate max-w-full">{cfg.name}</span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
 
             <div>
               <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
@@ -337,16 +347,16 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
             </div>
 
             <div className="pt-2 flex items-center justify-end gap-2">
-              <AdminButton type="button" variant="secondary" onClick={() => setIsModalOpen(false)}>
+              <AdminButton type="button" variant="secondary" onClick={() => setIsAddOpen(false)}>
                 Cancel
               </AdminButton>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={adding}
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-4 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
               >
                 <Save size={14} />
-                <span>{saving ? 'Saving...' : 'Save'}</span>
+                <span>{adding ? 'Saving...' : 'Save'}</span>
               </button>
             </div>
           </form>

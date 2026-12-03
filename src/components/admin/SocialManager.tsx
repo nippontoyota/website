@@ -10,7 +10,7 @@ import {
 import { SocialLink, SocialPlatform } from '@/lib/types/admin';
 import SocialIcon, { PLATFORM_CONFIG } from './SocialIcon';
 import { toast } from '@/lib/toast';
-import { AdminButton, AdminModal, AdminPageHeader } from './AdminUI';
+import { AdminButton, AdminConfirmModal, AdminModal, AdminPageHeader } from './AdminUI';
 
 interface SocialManagerProps {
   initialSocialLinks: SocialLink[];
@@ -39,6 +39,8 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
   const [url, setUrl] = useState(PLATFORM_CONFIG.instagram.placeholder);
   const [handle, setHandle] = useState('@nippon.toyota');
   const [adding, setAdding] = useState(false);
+  const [deletingLink, setDeletingLink] = useState<SocialLink | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const openAddModal = () => {
     setPlatform('instagram');
@@ -112,20 +114,27 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
     }
   };
 
-  const handleDelete = async (link: SocialLink) => {
-    if (!window.confirm(`Remove ${link.label}?`)) return;
+  const handleDelete = (link: SocialLink) => {
+    setDeletingLink(link);
+  };
 
+  const confirmDelete = async () => {
+    if (!deletingLink) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/socials?id=${encodeURIComponent(link.id)}`, {
+      const res = await fetch(`/api/admin/socials?id=${encodeURIComponent(deletingLink.id)}`, {
         method: 'DELETE',
       });
       if (!res.ok) throw new Error('Failed to remove');
 
-      setSocialLinks((prev) => prev.filter((s) => s.id !== link.id));
-      toast.success(`Removed ${link.label}`);
+      setSocialLinks((prev) => prev.filter((s) => s.id !== deletingLink.id));
+      toast.success(`Removed ${deletingLink.label}`);
+      setDeletingLink(null);
     } catch (err) {
       console.error(err);
-      toast.error(`Could not remove ${link.label}`);
+      toast.error(`Could not remove ${deletingLink.label}`);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -352,6 +361,16 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
           </form>
         </AdminModal>
       )}
+
+      <AdminConfirmModal
+        open={Boolean(deletingLink)}
+        title={`Remove ${deletingLink?.label || 'channel'}?`}
+        message="This channel will be removed from your social links."
+        confirmLabel="Remove"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeletingLink(null)}
+      />
     </div>
   );
 }

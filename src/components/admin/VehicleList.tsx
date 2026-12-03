@@ -15,7 +15,7 @@ import {
 import { VehicleModel, VehicleStatus } from '@/lib/types/admin';
 import VehicleEditorModal from './VehicleEditorModal';
 import { toast } from '@/lib/toast';
-import { AdminBadge, AdminButton, AdminPageHeader, AdminSelect } from './AdminUI';
+import { AdminBadge, AdminButton, AdminConfirmModal, AdminPageHeader, AdminSelect } from './AdminUI';
 
 interface VehicleListProps {
   initialVehicles: VehicleModel[];
@@ -38,6 +38,8 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<VehicleModel | null>(null);
+  const [deletingVehicle, setDeletingVehicle] = useState<VehicleModel | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const filteredVehicles = vehicles.filter((v) => {
     const matchesSearch =
@@ -63,22 +65,27 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (v: VehicleModel) => {
-    if (!window.confirm(`Remove "${v.name}" from the showroom catalog?`)) {
-      return;
-    }
+  const handleDelete = (v: VehicleModel) => {
+    setDeletingVehicle(v);
+  };
 
+  const confirmDelete = async () => {
+    if (!deletingVehicle) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/vehicles?id=${encodeURIComponent(v.id)}`, {
+      const res = await fetch(`/api/admin/vehicles?id=${encodeURIComponent(deletingVehicle.id)}`, {
         method: 'DELETE',
       });
       if (!res.ok) throw new Error('Failed to delete vehicle');
 
-      setVehicles((prev) => prev.filter((item) => item.id !== v.id));
-      toast.success(`Removed ${v.name}`);
+      setVehicles((prev) => prev.filter((item) => item.id !== deletingVehicle.id));
+      toast.success(`Removed ${deletingVehicle.name}`);
+      setDeletingVehicle(null);
     } catch (err) {
       console.error('Delete error:', err);
-      toast.error(`Could not remove ${v.name}`);
+      toast.error(`Could not remove ${deletingVehicle.name}`);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -323,6 +330,16 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
           onSaved={handleSaved}
         />
       )}
+
+      <AdminConfirmModal
+        open={Boolean(deletingVehicle)}
+        title={`Remove ${deletingVehicle?.name || 'vehicle'}?`}
+        message="This removes the model from the showroom catalog."
+        confirmLabel="Remove"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeletingVehicle(null)}
+      />
     </div>
   );
 }

@@ -25,6 +25,8 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [viewingVehicle, setViewingVehicle] = useState<VehicleModel | null>(null);
   const [viewerStatus, setViewerStatus] = useState<'loading' | 'ready' | 'missing'>('ready');
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   const filtered = vehicles.filter(
     (v) =>
@@ -85,8 +87,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
   };
 
   const handleRemoveBrochure = async (vehicle: VehicleModel) => {
-    if (!window.confirm(`Remove brochure from ${vehicle.name}?`)) return;
-
+    setRemoving(true);
     try {
       const updateRes = await fetch('/api/admin/brochures', {
         method: 'PUT',
@@ -99,18 +100,20 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
       setVehicles((prev) =>
         prev.map((v) => (v.id === vehicle.id ? { ...v, brochureUrl: undefined } : v))
       );
-      if (viewingVehicle?.id === vehicle.id) {
-        setViewingVehicle(null);
-      }
+      setViewingVehicle(null);
+      setConfirmRemove(false);
       toast.success(`Removed brochure from ${vehicle.name}`);
     } catch (err) {
       console.error(err);
       toast.error('Failed to remove brochure');
+    } finally {
+      setRemoving(false);
     }
   };
 
   const openViewer = async (vehicle: VehicleModel) => {
     if (!vehicle.brochureUrl) return;
+    setConfirmRemove(false);
     setViewingVehicle(vehicle);
 
     if (vehicle.brochureUrl.startsWith('/')) {
@@ -264,11 +267,24 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
 
                 <button
                   type="button"
-                  onClick={() => handleRemoveBrochure(viewingVehicle)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-red-500/25 bg-red-500/10 hover:bg-red-500/20 text-red-600 px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors"
+                  disabled={removing}
+                  onClick={() => {
+                    if (confirmRemove) {
+                      handleRemoveBrochure(viewingVehicle);
+                    } else {
+                      setConfirmRemove(true);
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors disabled:opacity-50 ${
+                    confirmRemove
+                      ? 'border-transparent bg-red-600 hover:bg-red-700 text-white'
+                      : 'border-red-500/25 bg-red-500/10 hover:bg-red-500/20 text-red-600'
+                  }`}
                 >
                   <Trash2 size={12} />
-                  <span>Remove</span>
+                  <span>
+                    {removing ? 'Removing...' : confirmRemove ? 'Confirm Remove' : 'Remove'}
+                  </span>
                 </button>
               </div>
             </div>

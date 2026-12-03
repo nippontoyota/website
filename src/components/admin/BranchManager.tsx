@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { BranchLocation } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
-import { AdminBadge, AdminButton, AdminModal, AdminPageHeader, AdminSelect } from './AdminUI';
+import { AdminBadge, AdminButton, AdminConfirmModal, AdminModal, AdminPageHeader, AdminSelect } from './AdminUI';
 
 interface BranchManagerProps {
   initialBranches: BranchLocation[];
@@ -39,6 +39,8 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
   const [mapUrl, setMapUrl] = useState('');
   const [isMainBranch, setIsMainBranch] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deletingBranch, setDeletingBranch] = useState<BranchLocation | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const openAddModal = () => {
     setEditingBranch(null);
@@ -115,20 +117,27 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
     }
   };
 
-  const handleDelete = async (b: BranchLocation) => {
-    if (!window.confirm(`Remove ${b.name}?`)) return;
+  const handleDelete = (b: BranchLocation) => {
+    setDeletingBranch(b);
+  };
 
+  const confirmDelete = async () => {
+    if (!deletingBranch) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/branches?id=${encodeURIComponent(b.id)}`, {
+      const res = await fetch(`/api/admin/branches?id=${encodeURIComponent(deletingBranch.id)}`, {
         method: 'DELETE',
       });
       if (!res.ok) throw new Error('Failed to delete branch');
 
-      setBranches((prev) => prev.filter((item) => item.id !== b.id));
-      toast.success(`Removed ${b.name}`);
+      setBranches((prev) => prev.filter((item) => item.id !== deletingBranch.id));
+      toast.success(`Removed ${deletingBranch.name}`);
+      setDeletingBranch(null);
     } catch (err) {
       console.error(err);
       toast.error('Failed to remove branch');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -426,6 +435,16 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
           </form>
         </AdminModal>
       )}
+
+      <AdminConfirmModal
+        open={Boolean(deletingBranch)}
+        title={`Remove ${deletingBranch?.name || 'branch'}?`}
+        message="Customers will no longer see this branch on the website."
+        confirmLabel="Remove"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeletingBranch(null)}
+      />
     </div>
   );
 }

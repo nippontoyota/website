@@ -16,7 +16,14 @@ import {
 } from 'lucide-react';
 import { LeadRecord, LeadStatus } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
-import { AdminButton, AdminModal, AdminPageHeader, AdminSelect, type AdminSelectOption } from './AdminUI';
+import {
+  AdminButton,
+  AdminConfirmModal,
+  AdminModal,
+  AdminPageHeader,
+  AdminSelect,
+  type AdminSelectOption,
+} from './AdminUI';
 
 interface SummaryStats {
   availableModels: number;
@@ -81,6 +88,8 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
 
   const [editingNotesLead, setEditingNotesLead] = useState<LeadRecord | null>(null);
   const [notesText, setNotesText] = useState('');
+  const [deletingLead, setDeletingLead] = useState<LeadRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const handleStatusChange = async (id: string, newStatus: LeadStatus) => {
     setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status: newStatus } : l)));
@@ -122,20 +131,23 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
     }
   };
 
-  const handleDeleteLead = async (id: string, name: string) => {
-    if (!window.confirm(`Delete lead for ${name}?`)) return;
-
+  const confirmDeleteLead = async () => {
+    if (!deletingLead) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/leads?id=${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/admin/leads?id=${encodeURIComponent(deletingLead.id)}`, {
         method: 'DELETE',
       });
       if (!res.ok) throw new Error('Failed to delete lead');
 
-      setLeads((prev) => prev.filter((l) => l.id !== id));
-      toast.success(`Deleted ${name}`);
+      setLeads((prev) => prev.filter((l) => l.id !== deletingLead.id));
+      toast.success(`Deleted ${deletingLead.name}`);
+      setDeletingLead(null);
     } catch (err) {
       console.error(err);
       toast.error('Failed to delete lead');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -470,7 +482,7 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
 
                         <button
                           type="button"
-                          onClick={() => handleDeleteLead(lead.id, lead.name)}
+                          onClick={() => setDeletingLead(lead)}
                           className="p-1.5 rounded-lg text-[var(--adm-fg-muted)] hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
                           title="Delete"
                         >
@@ -528,6 +540,16 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
           </div>
         </AdminModal>
       )}
+
+      <AdminConfirmModal
+        open={Boolean(deletingLead)}
+        title={`Delete ${deletingLead?.name || 'lead'}?`}
+        message="This removes the lead from Customer Leads."
+        confirmLabel="Delete"
+        loading={deleting}
+        onConfirm={confirmDeleteLead}
+        onCancel={() => setDeletingLead(null)}
+      />
     </div>
   );
 }

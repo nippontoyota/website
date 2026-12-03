@@ -319,3 +319,47 @@ export function AdminModal({
     </div>
   );
 }
+
+export function AdminConfirmModal({
+  open,
+  title,
+  message,
+  confirmLabel = 'Delete',
+  loading = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  message?: string;
+  confirmLabel?: string;
+  loading?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!open) return null;
+
+  return (
+    <AdminModal title={title} onClose={loading ? () => {} : onCancel} maxWidth="max-w-sm">
+      <div className="p-5 space-y-4">
+        {message && (
+          <p className="text-sm text-[var(--adm-fg-muted)] leading-relaxed">{message}</p>
+        )}
+        <div className="flex items-center justify-end gap-2">
+          <AdminButton type="button" variant="secondary" onClick={onCancel} disabled={loading}>
+            Cancel
+          </AdminButton>
+          <AdminButton
+            type="button"
+            variant="danger"
+            onClick={onConfirm}
+            disabled={loading}
+            className="bg-red-600 hover:bg-red-700 text-white border-transparent"
+          >
+            {loading ? 'Please wait...' : confirmLabel}
+          </AdminButton>
+        </div>
+      </div>
+    </AdminModal>
+  );
+}

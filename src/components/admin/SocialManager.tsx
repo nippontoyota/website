@@ -287,70 +287,43 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
 
       {isModalOpen && (
         <AdminModal
-          title={editingLink ? `Edit ${editingLink.label}` : 'Add Social Channel'}
-          subtitle="Link will appear in the website footer when enabled."
+          title={editingLink ? editingLink.label : 'Add Social Link'}
           onClose={() => setIsModalOpen(false)}
+          maxWidth="max-w-md"
         >
-          <form onSubmit={handleSave} className="p-6 space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-2">
-                Platform
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                {AVAILABLE_PLATFORMS.map((p) => {
-                  const isSelected = platform === p;
-                  const cfg = PLATFORM_CONFIG[p];
-                  return (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => handlePlatformChange(p)}
-                      className={`p-2.5 rounded-lg border text-xs font-medium flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'border-[#eb0a1e] bg-[var(--adm-nav-active-bg)] text-[#eb0a1e]'
-                          : 'border-[var(--adm-border)] text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
-                      }`}
-                    >
-                      <SocialIcon platform={p} size={17} />
-                      <span className="text-[11px] truncate max-w-full">{cfg.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleSave} className="p-5 space-y-4">
+            {!editingLink && (
               <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
-                  Label *
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-2">
+                  Platform
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                  placeholder="Instagram"
-                  className="adm-input w-full px-3.5 py-2 text-sm"
-                />
+                <div className="grid grid-cols-4 gap-2">
+                  {AVAILABLE_PLATFORMS.map((p) => {
+                    const isSelected = platform === p;
+                    const cfg = PLATFORM_CONFIG[p];
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => handlePlatformChange(p)}
+                        className={`p-2 rounded-lg border text-xs font-medium flex flex-col items-center gap-1 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600'
+                            : 'border-[var(--adm-border)] text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
+                        }`}
+                      >
+                        <SocialIcon platform={p} size={16} />
+                        <span className="text-[11px] truncate max-w-full">{cfg.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
-                  Handle
-                </label>
-                <input
-                  type="text"
-                  value={handle}
-                  onChange={(e) => setHandle(e.target.value)}
-                  placeholder="@nippon.toyota"
-                  className="adm-input w-full px-3.5 py-2 text-sm"
-                />
-              </div>
-            </div>
+            )}
 
             <div>
               <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
-                URL *
+                URL
               </label>
               <input
                 type="url"
@@ -358,28 +331,23 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder={PLATFORM_CONFIG[platform]?.placeholder || 'https://...'}
-                className="adm-input w-full px-3.5 py-2 text-xs font-mono"
+                className="adm-input w-full px-3.5 py-2.5 text-sm font-mono"
+                autoFocus
               />
             </div>
 
-            <label className="flex items-center gap-2.5 text-sm text-[var(--adm-fg)] cursor-pointer pt-1">
-              <input
-                type="checkbox"
-                checked={enabled}
-                onChange={(e) => setEnabled(e.target.checked)}
-                className="w-4 h-4 accent-[#eb0a1e]"
-              />
-              <span>Show on live website</span>
-            </label>
-
-            <div className="pt-4 border-t border-[var(--adm-border)] flex items-center justify-end gap-2.5">
+            <div className="pt-2 flex items-center justify-end gap-2">
               <AdminButton type="button" variant="secondary" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </AdminButton>
-              <AdminButton type="submit" disabled={saving}>
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-4 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
+              >
                 <Save size={14} />
-                <span>{saving ? 'Saving...' : editingLink ? 'Save Channel' : 'Add Channel'}</span>
-              </AdminButton>
+                <span>{saving ? 'Saving...' : 'Save'}</span>
+              </button>
             </div>
           </form>
         </AdminModal>

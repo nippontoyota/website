@@ -97,7 +97,7 @@ export default function AdminShell({ children }: AdminShellProps) {
   const renderNavItems = (groupPrefix: string, onNavigate?: () => void) => (
     <LayoutGroup id={groupPrefix}>
       <nav
-        className="space-y-0.5"
+        className="space-y-1.5"
         onMouseLeave={() => setHoveredHref(null)}
       >
         {NAV_ITEMS.map(({ icon: Icon, href, label }) => {
@@ -118,7 +118,7 @@ export default function AdminShell({ children }: AdminShellProps) {
                   }
                   onNavigate?.();
                 }}
-                className={`relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] transition-colors duration-100 ${
+                className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors duration-100 ${
                   isActive
                     ? 'font-semibold text-[var(--adm-nav-active-fg)]'
                     : 'font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
@@ -143,7 +143,7 @@ export default function AdminShell({ children }: AdminShellProps) {
                 )}
 
                 <Icon
-                  size={16}
+                  size={17}
                   strokeWidth={isActive ? 2.1 : 1.75}
                   className="relative z-10 shrink-0"
                 />
@@ -183,29 +183,29 @@ export default function AdminShell({ children }: AdminShellProps) {
         </button>
       </header>
 
-      {/* Desktop Compact Vertically-Centered Floating Sidebar */}
-      <aside className="hidden md:flex flex-col w-52 shrink-0 m-3 mr-0 self-center max-h-[calc(100dvh-1.5rem)] rounded-2xl adm-surface p-2.5 overflow-y-auto scrollbar-none">
-        {renderNavItems('desktop-nav')}
+      {/* Desktop Vertically-Centered Floating Sidebar */}
+      <aside className="hidden md:flex flex-col justify-between w-56 shrink-0 m-4 mr-0 self-center h-[min(84dvh,820px)] max-h-[calc(100dvh-2rem)] rounded-2xl adm-surface p-3.5 overflow-y-auto scrollbar-none">
+        <div className="pt-1">{renderNavItems('desktop-nav')}</div>
 
-        <div className="pt-2 mt-2 border-t border-[var(--adm-border)] space-y-0.5 shrink-0">
+        <div className="pt-3 mt-4 border-t border-[var(--adm-border)] space-y-1 shrink-0">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors"
+            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors"
           >
-            <ExternalLink size={15} className="shrink-0" />
+            <ExternalLink size={16} className="shrink-0" />
             <span>Live Site</span>
           </Link>
 
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
           >
             {theme === 'dark' ? (
-              <Sun size={15} className="text-amber-400 shrink-0" />
+              <Sun size={16} className="text-amber-400 shrink-0" />
             ) : (
-              <Moon size={15} className="shrink-0" />
+              <Moon size={16} className="shrink-0" />
             )}
             <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
           </button>
@@ -214,9 +214,9 @@ export default function AdminShell({ children }: AdminShellProps) {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--adm-fg-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-[var(--adm-fg-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
           >
-            <LogOut size={15} className="shrink-0" />
+            <LogOut size={16} className="shrink-0" />
             <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
           </button>
         </div>

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T14:53:54.944Z",
+  "lastUpdated": "2026-12-03T15:22:01.534Z",
   "vehicles": [
     {
       "id": "glanza",
@@ -2298,40 +2298,6 @@
       "currentCar": "2013 Nissan Other",
       "status": "NEW",
       "notes": "Submitted via website form. Target: FORTUNER"
-    },
-    {
-      "id": "lead-1",
-      "createdAt": "2026-11-11T06:49:38.153+00:00",
-      "name": "Rahul Nair",
-      "phone": "+91 98470 54321",
-      "leadType": "TEST_DRIVE",
-      "targetCar": "Innova Hycross",
-      "location": "Kochi — Kalamassery",
-      "status": "NEW",
-      "notes": "Interested in ZX(O) Strong Hybrid. Requested doorstep test drive in Kakkanad."
-    },
-    {
-      "id": "lead-2",
-      "createdAt": "2026-11-11T03:49:38.153+00:00",
-      "name": "Anjali Menon",
-      "phone": "+91 97451 88990",
-      "leadType": "EXCHANGE",
-      "targetCar": "Fortuner Legender",
-      "location": "Trivandrum",
-      "currentCar": "2019 Hyundai Creta SX (O) Diesel AT",
-      "status": "CONTACTED",
-      "notes": "Valuation team dispatched for home assessment."
-    },
-    {
-      "id": "lead-3",
-      "createdAt": "2026-11-10T14:49:38.153+00:00",
-      "name": "Dr. George Thomas",
-      "phone": "+91 94472 11223",
-      "leadType": "PRICE_LIST",
-      "targetCar": "All-New Camry",
-      "location": "Thrissur",
-      "status": "TEST_DRIVE_SCHEDULED",
-      "notes": "Sent Kerala on-road sheet to WhatsApp. Test drive booked for Saturday 11 AM."
     }
   ],
   "rtoConfig": {
@@ -2459,7 +2425,7 @@
       "label": "WhatsApp Concierge",
       "order": 4,
       "handle": "+91 99461 01111",
-      "enabled": true,
+      "enabled": false,
       "platform": "whatsapp"
     },
     {
@@ -2468,7 +2434,7 @@
       "label": "LinkedIn",
       "order": 5,
       "handle": "Nippon Toyota",
-      "enabled": true,
+      "enabled": false,
       "platform": "linkedin"
     },
     {

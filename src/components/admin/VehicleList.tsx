@@ -6,34 +6,39 @@ import { useRouter } from 'next/navigation';
 import {
   Plus,
   Search,
-  Filter,
   Trash2,
   Edit3,
-  Tag,
-  CheckCircle2,
-  Sparkles,
   Palette,
+  Layers,
+  FileText,
 } from 'lucide-react';
 import { VehicleModel, VehicleStatus } from '@/lib/types/admin';
 import VehicleEditorModal from './VehicleEditorModal';
 import { toast } from '@/lib/toast';
+import { AdminBadge, AdminButton, AdminPageHeader } from './AdminUI';
 
 interface VehicleListProps {
   initialVehicles: VehicleModel[];
 }
 
+const CATEGORIES = ['All', 'SUV', 'Hybrid', 'MPV', 'Sedan', '4x4', 'EV'];
+const STATUSES = [
+  { key: 'ALL', label: 'All statuses' },
+  { key: 'AVAILABLE', label: 'Available' },
+  { key: 'UPCOMING', label: 'Upcoming' },
+  { key: 'BOOKINGS_OPEN', label: 'Bookings open' },
+];
+
 export default function VehicleList({ initialVehicles }: VehicleListProps) {
   const router = useRouter();
   const [vehicles, setVehicles] = useState<VehicleModel[]>(initialVehicles);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
 
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<VehicleModel | null>(null);
 
-  // Filter Logic
   const filteredVehicles = vehicles.filter((v) => {
     const matchesSearch =
       v.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -41,7 +46,7 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
       v.category.some((c) => c.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const matchesCategory =
-      selectedCategory === 'ALL' || v.category.includes(selectedCategory.toLowerCase());
+      selectedCategory === 'All' || v.category.includes(selectedCategory.toLowerCase());
 
     const matchesStatus = selectedStatus === 'ALL' || v.status === selectedStatus;
 
@@ -59,7 +64,7 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
   };
 
   const handleDelete = async (v: VehicleModel) => {
-    if (!window.confirm(`Are you sure you want to remove "${v.name}" from the showroom catalog?`)) {
+    if (!window.confirm(`Remove "${v.name}" from the showroom catalog?`)) {
       return;
     }
 
@@ -70,10 +75,10 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
       if (!res.ok) throw new Error('Failed to delete vehicle');
 
       setVehicles((prev) => prev.filter((item) => item.id !== v.id));
-      toast.success(`Removed "${v.name}" from catalog`);
+      toast.success(`Removed ${v.name}`);
     } catch (err) {
       console.error('Delete error:', err);
-      toast.error(`Failed to delete "${v.name}"`);
+      toast.error(`Could not remove ${v.name}`);
     }
   };
 
@@ -94,7 +99,6 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
     const nextStatus: VehicleStatus = v.status === 'AVAILABLE' ? 'UPCOMING' : 'AVAILABLE';
     const updated = { ...v, status: nextStatus };
 
-    // Optimistic UI update
     setVehicles((prev) => prev.map((item) => (item.id === v.id ? updated : item)));
 
     try {
@@ -104,91 +108,82 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
         body: JSON.stringify(updated),
       });
       if (!res.ok) throw new Error('Failed to update status');
-      toast.success(`Updated status of ${v.name} to ${nextStatus}`);
+      toast.success(`${v.name} marked as ${nextStatus === 'AVAILABLE' ? 'Available' : 'Upcoming'}`);
     } catch (err) {
       console.error('Status toggle error:', err);
-      // Revert on failure
       setVehicles((prev) => prev.map((item) => (item.id === v.id ? v : item)));
-      toast.error(`Failed to update ${v.name} status`);
+      toast.error(`Could not update ${v.name}`);
     }
   };
 
-  const CATEGORIES = ['ALL', 'SUV', 'HYBRID', 'MPV', 'SEDAN', '4X4', 'EV'];
-  const STATUSES = [
-    { key: 'ALL', label: 'All Status' },
-    { key: 'AVAILABLE', label: 'Available' },
-    { key: 'UPCOMING', label: 'Upcoming' },
-    { key: 'BOOKINGS_OPEN', label: 'Bookings Open' },
-  ];
+  const statusTone = (status: VehicleStatus) => {
+    if (status === 'AVAILABLE') return 'success';
+    if (status === 'BOOKINGS_OPEN') return 'info';
+    return 'warning';
+  };
+
+  const statusLabel = (status: VehicleStatus) => {
+    if (status === 'AVAILABLE') return 'Available';
+    if (status === 'BOOKINGS_OPEN') return 'Bookings open';
+    if (status === 'WAITING_LIST') return 'Waitlist';
+    return 'Upcoming';
+  };
 
   return (
     <div className="space-y-6">
-      {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <span className="text-[9px] font-display font-bold tracking-[0.25em] text-[#eb0a1e] uppercase block mb-1">
-            CATALOG ({vehicles.length})
-          </span>
-          <h1 className="font-druk text-3xl text-white uppercase tracking-wider">
-            VEHICLES
-          </h1>
-          <p className="text-xs text-white/60 font-light">
-            Manage showroom models, specifications, colors, variants, and display imagery.
-          </p>
-        </div>
+      <AdminPageHeader
+        title={`Vehicles (${vehicles.length})`}
+        description="Manage showroom models, display photos, color options, and trims."
+        actions={
+          <AdminButton onClick={handleAddNew}>
+            <Plus size={16} />
+            <span>Add Vehicle</span>
+          </AdminButton>
+        }
+      />
 
-        <button
-          onClick={handleAddNew}
-          className="py-2.5 px-4 bg-[#eb0a1e] hover:bg-[#c90819] text-white font-display text-xs font-bold tracking-wider uppercase flex items-center gap-2 cursor-pointer shadow-[0_5px_20px_rgba(235,10,30,0.3)] shrink-0"
-        >
-          <Plus size={16} />
-          <span>Add Vehicle</span>
-        </button>
-      </div>
-
-      {/* Search & Filter Controls */}
-      <div className="flex flex-col md:flex-row gap-3">
-        {/* Search */}
+      {/* Search & Filters */}
+      <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
+          <Search
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
+          />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by model name (e.g. Hycross, Fortuner, Camry)..."
-            className="w-full pl-10 pr-4 py-2.5 bg-black/60 border border-white/10 focus:border-[#eb0a1e] text-xs text-white placeholder:text-white/30 tracking-wider outline-none"
+            placeholder="Search models (e.g. Hycross, Fortuner, Glanza)..."
+            className="adm-input w-full pl-10 pr-4 py-2 text-sm"
           />
         </div>
 
-        {/* Status Dropdown */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <Filter size={14} className="text-white/40" />
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-3 py-2.5 bg-[#121216] border border-white/10 focus:border-[#eb0a1e] text-xs font-display text-white tracking-wider outline-none"
-          >
-            {STATUSES.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value)}
+          className="adm-input px-3.5 py-2 text-sm sm:w-44 cursor-pointer"
+        >
+          {STATUSES.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* Category Pills */}
-      <div className="flex flex-wrap gap-1.5">
+      {/* Category Filter Pills */}
+      <div className="flex flex-wrap gap-2">
         {CATEGORIES.map((cat) => {
           const isSelected = selectedCategory === cat;
           return (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`py-1 px-3 text-[10px] font-display font-bold tracking-wider uppercase border transition-colors ${
+              className={`rounded-full px-3.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                 isSelected
-                  ? 'border-[#eb0a1e] bg-[#eb0a1e]/20 text-white'
-                  : 'border-white/10 bg-black/40 text-white/50 hover:text-white hover:border-white/20'
+                  ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
+                  : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
               }`}
             >
               {cat}
@@ -197,143 +192,135 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
         })}
       </div>
 
-      {/* Vehicle Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredVehicles.map((v) => {
-          const isAvailable = v.status === 'AVAILABLE';
+      {/* Vehicle Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredVehicles.map((v) => (
+          <div
+            key={v.id}
+            className="adm-surface rounded-xl p-5 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors group"
+          >
+            <div>
+              {/* Top Status Row */}
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-medium text-[var(--adm-fg-subtle)] uppercase">
+                  {v.category.slice(0, 3).join(' · ')}
+                </span>
 
-          return (
-            <div
-              key={v.id}
-              className="border border-white/10 bg-black/60 hover:border-white/25 transition-all p-5 flex flex-col justify-between relative group"
-            >
-              <div>
-                {/* Header status bar */}
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-1.5">
-                    {v.badge && (
-                      <span className="px-2 py-0.5 text-[8px] font-display font-bold uppercase tracking-wider bg-white/10 border border-white/20 text-white flex items-center gap-1">
-                        <Sparkles size={9} className="text-[#eb0a1e]" />
-                        {v.badge}
-                      </span>
-                    )}
-                    <span className="text-[9px] font-display font-bold tracking-[0.2em] text-[#eb0a1e] uppercase">
-                      {v.category.join(' · ')}
-                    </span>
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => handleToggleStatus(v)}
+                  title="Click to switch availability"
+                  className="cursor-pointer"
+                >
+                  <AdminBadge tone={statusTone(v.status)}>
+                    {statusLabel(v.status)}
+                  </AdminBadge>
+                </button>
+              </div>
 
-                  {/* Clickable Quick Status Toggle */}
-                  <button
-                    onClick={() => handleToggleStatus(v)}
-                    title="Click to toggle status"
-                    className={`px-2 py-0.5 text-[9px] font-display font-bold uppercase tracking-wider border cursor-pointer transition-colors ${
-                      isAvailable
-                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
-                        : 'bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
-                    }`}
-                  >
-                    {v.status}
-                  </button>
-                </div>
+              {/* Car Preview */}
+              <div className="adm-surface-muted w-full h-36 rounded-lg relative mb-4 flex items-center justify-center overflow-hidden">
+                {v.image ? (
+                  <Image
+                    key={`${v.id}-${v.image}`}
+                    src={v.image}
+                    alt={v.name}
+                    fill
+                    className="object-contain p-3 group-hover:scale-[1.03] transition-transform duration-300"
+                    unoptimized
+                  />
+                ) : (
+                  <span className="text-xs text-[var(--adm-fg-subtle)]">No image uploaded</span>
+                )}
+              </div>
 
-                {/* Car Render Image */}
-                <div className="w-full h-36 bg-gradient-to-b from-white/[0.02] to-transparent border border-white/5 relative p-2 mb-4 flex items-center justify-center overflow-hidden">
-                  {v.image ? (
-                    <Image
-                      key={`${v.id}-${v.image}`}
-                      src={v.image}
-                      alt={v.name}
-                      fill
-                      className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
-                      unoptimized
-                    />
-                  ) : (
-                    <span className="text-xs text-white/30 font-mono">No Image Asset</span>
-                  )}
-                </div>
-
-                {/* Title & Tagline */}
-                <h3 className="font-druk text-2xl text-white uppercase tracking-wider mb-1">
+              {/* Title & Tagline */}
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-base font-semibold text-[var(--adm-fg)] truncate">
                   {v.name}
                 </h3>
-                <p className="text-xs text-white/60 font-light mb-4 line-clamp-2">
-                  {v.tagline}
-                </p>
+                {v.badge && (
+                  <span className="rounded-md px-1.5 py-0.5 text-[10px] font-medium adm-badge-danger border shrink-0">
+                    {v.badge}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[var(--adm-fg-muted)] line-clamp-2 mb-4 min-h-[2rem]">
+                {v.tagline || v.fullName}
+              </p>
 
-                {/* Pricing Overview */}
-                <div className="space-y-1.5 py-3 border-y border-white/10 text-xs font-mono">
-                  <div className="flex justify-between items-center text-white/70">
-                    <span className="text-[10px] uppercase font-display tracking-wider">Base Ex-Showroom</span>
-                    <span className="text-white font-semibold">{v.basePrice}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-white/70">
-                    <span className="text-[10px] uppercase font-display tracking-wider">On-Road Kochi</span>
-                    <span className="text-emerald-400 font-semibold">{v.onRoadKochiRange}</span>
-                  </div>
+              {/* Pricing Summary */}
+              <div className="space-y-1.5 py-3 border-y border-[var(--adm-border)] text-xs">
+                <div className="flex justify-between items-center">
+                  <span className="text-[var(--adm-fg-subtle)]">Starting Ex-Showroom</span>
+                  <span className="font-semibold text-[var(--adm-fg)]">{v.basePrice}</span>
                 </div>
-
-                {/* Features & Color Indicators */}
-                <div className="flex items-center justify-between pt-3 text-[10px] font-display text-white/50 uppercase tracking-wider">
-                  <span className="flex items-center gap-1">
-                    <Tag size={11} className="text-[#eb0a1e]" />
-                    {v.variants.length} Trims
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Palette size={11} className="text-[#eb0a1e]" />
-                    {v.colors.length} Colors
-                  </span>
-                  {v.brochureUrl && (
-                    <span className="text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 size={11} />
-                      PDF Ready
-                    </span>
-                  )}
+                <div className="flex justify-between items-center">
+                  <span className="text-[var(--adm-fg-subtle)]">On-Road Kochi</span>
+                  <span className="font-medium text-emerald-600">{v.onRoadKochiRange}</span>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-4 border-t border-white/10 mt-4 flex items-center justify-between">
-                <button
-                  onClick={() => handleDelete(v)}
-                  className="p-1.5 text-white/40 hover:text-red-400 transition-colors"
-                  title="Remove Model"
-                >
-                  <Trash2 size={16} />
-                </button>
-
-                <button
-                  onClick={() => handleEdit(v)}
-                  className="py-1.5 px-3.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <Edit3 size={12} />
-                  <span>Edit Model</span>
-                </button>
+              {/* Quick Meta */}
+              <div className="flex items-center gap-4 pt-3 text-xs text-[var(--adm-fg-subtle)]">
+                <span className="inline-flex items-center gap-1">
+                  <Layers size={13} />
+                  {v.variants.length} trims
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Palette size={13} />
+                  {v.colors.length} colors
+                </span>
+                {v.brochureUrl && (
+                  <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
+                    <FileText size={13} />
+                    PDF
+                  </span>
+                )}
               </div>
             </div>
-          );
-        })}
+
+            {/* Card Actions */}
+            <div className="pt-4 mt-4 border-t border-[var(--adm-border)] flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => handleDelete(v)}
+                className="p-2 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                title="Remove model"
+              >
+                <Trash2 size={16} />
+              </button>
+
+              <AdminButton variant="secondary" className="py-1.5 px-3 text-xs" onClick={() => handleEdit(v)}>
+                <Edit3 size={13} />
+                <span>Edit Model</span>
+              </AdminButton>
+            </div>
+          </div>
+        ))}
       </div>
 
       {filteredVehicles.length === 0 && (
-        <div className="text-center py-16 border border-white/10 bg-black/40">
-          <p className="text-xs text-white/40 font-mono mb-3">No vehicles match the selected search or filters.</p>
-          <button
+        <div className="adm-surface rounded-xl text-center py-14 px-4">
+          <p className="text-sm text-[var(--adm-fg-muted)] mb-3">
+            No vehicles match your search or filter.
+          </p>
+          <AdminButton
+            variant="secondary"
             onClick={() => {
               setSearchTerm('');
-              setSelectedCategory('ALL');
+              setSelectedCategory('All');
               setSelectedStatus('ALL');
             }}
-            className="text-xs font-display font-semibold text-[#eb0a1e] uppercase tracking-wider hover:underline"
           >
-            Clear Filters
-          </button>
+            Reset filters
+          </AdminButton>
         </div>
       )}
 
-      {/* Vehicle Editor Modal */}
       {isModalOpen && (
         <VehicleEditorModal
-          key={editingVehicle ? (editingVehicle.id || editingVehicle.slug) : 'new-model'}
+          key={editingVehicle ? editingVehicle.id || editingVehicle.slug : 'new-model'}
           vehicle={editingVehicle}
           isOpen={isModalOpen}
           onClose={() => {

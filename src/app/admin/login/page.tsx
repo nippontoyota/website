@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Lock, ArrowLeft, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AdminLoginPage() {
@@ -15,7 +15,7 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password) {
-      setError('Please enter the admin password.');
+      setError('Please enter your team password.');
       return;
     }
 
@@ -45,61 +45,54 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070709] text-white flex flex-col justify-between p-6 sm:p-12 relative overflow-hidden font-sans">
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-br from-[#eb0a1e]/10 via-transparent to-transparent rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-white/[0.02] rounded-full blur-[120px] pointer-events-none" />
-
-      {/* Top Header */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full flex items-center justify-between">
-        <Link href="/" className="font-display text-lg font-black tracking-tight text-white uppercase hover:text-white/90 transition-colors">
-          NIPPON TOYOTA
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between p-6 sm:p-10 font-sans">
+      {/* Top Bar */}
+      <div className="max-w-5xl mx-auto w-full flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#eb0a1e]" />
+          <span className="text-base font-semibold tracking-tight text-slate-900">
+            Nippon Toyota
+          </span>
         </Link>
 
         <Link
           href="/"
-          className="text-xs font-display font-medium tracking-wider text-white/60 hover:text-white transition-colors flex items-center gap-1.5"
+          className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center gap-1.5"
         >
-          <span>Return to Website</span>
-          <ArrowRight size={14} />
+          <ArrowLeft size={15} />
+          <span>Back to website</span>
         </Link>
       </div>
 
-      {/* Login Card */}
-      <div className="relative z-10 max-w-md w-full mx-auto my-auto py-12">
-        <div className="border border-white/15 bg-black/80 backdrop-blur-2xl p-8 sm:p-10 shadow-[0_30px_80px_rgba(0,0,0,0.9),0_0_50px_rgba(235,10,30,0.06),inset_0_1px_0_0_rgba(255,255,255,0.15)] relative overflow-hidden">
-          {/* Subtle red accent line at top */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#eb0a1e] to-transparent" />
-
-          <div className="mb-8 text-center">
-            <span className="inline-block px-2.5 py-1 text-[9px] font-display font-bold tracking-[0.2em] uppercase bg-white/[0.05] border border-white/10 text-white/70 mb-3">
-              INTERNAL STAFF GATEWAY
-            </span>
-            <h1 className="font-druk text-3xl sm:text-4xl uppercase text-white tracking-wider mb-2">
-              COMMAND PORTAL
+      {/* Centered Sign-In Card */}
+      <div className="max-w-sm w-full mx-auto my-auto py-12">
+        <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 shadow-sm">
+          <div className="mb-6">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+              Team Portal
             </h1>
-            <p className="text-xs text-white/60 font-light leading-relaxed">
-              Authorized Nippon Toyota Kerala marketing and fleet management console.
+            <p className="mt-1.5 text-sm text-slate-500">
+              Sign in to manage showroom vehicles, pricing, branches, and leads.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 p-3.5 bg-[#eb0a1e]/15 border border-[#eb0a1e]/40 text-[#ff4d5a] text-xs flex items-center gap-2.5">
-              <AlertCircle size={16} className="shrink-0 text-[#eb0a1e]" />
+            <div className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label
                 htmlFor="password"
-                className="block text-[10px] font-display font-bold tracking-[0.2em] text-white/70 uppercase mb-2"
+                className="block text-sm font-medium text-slate-700 mb-1.5"
               >
-                Master Passkey
+                Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/40">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                   <Lock size={16} />
                 </div>
                 <input
@@ -107,45 +100,38 @@ export default function AdminLoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password..."
-                  className="w-full pl-10 pr-10 py-3 bg-white/[0.04] border border-white/15 focus:border-[#eb0a1e] focus:bg-white/[0.06] text-white text-sm tracking-wider outline-none transition-all placeholder:text-white/30"
+                  placeholder="Enter password"
+                  className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-white border border-slate-300 focus:border-[#eb0a1e] focus:ring-2 focus:ring-[#eb0a1e]/15 text-slate-900 text-sm outline-none transition-all placeholder:text-slate-400"
                   autoFocus
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-white/40 hover:text-white transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              <p className="mt-2 text-[10px] text-white/40 font-mono">
-                Default Master Key: <code className="text-white/70 bg-white/10 px-1 py-0.5">nippon2026</code>
+              <p className="mt-2 text-xs text-slate-400">
+                Default team key: <code className="text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">nippon2026</code>
               </p>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 bg-[#eb0a1e] hover:bg-[#c90819] disabled:opacity-50 text-white font-display text-xs font-bold tracking-[0.2em] uppercase transition-all shadow-[0_10px_25px_rgba(235,10,30,0.35)] flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-lg bg-[#eb0a1e] hover:bg-[#d1081a] disabled:opacity-50 text-white text-sm font-medium transition-colors cursor-pointer"
             >
-              {loading ? (
-                <span>AUTHENTICATING...</span>
-              ) : (
-                <>
-                  <span>ACCESS CONSOLE</span>
-                  <ArrowRight size={15} />
-                </>
-              )}
+              {loading ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
         </div>
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 text-center text-[10px] text-white/40 font-display tracking-widest uppercase">
-        NIPPON TOYOTA KERALA · AUTHORIZED MARKETING ADMINISTRATION
+      <div className="text-center text-xs text-slate-400">
+        Nippon Toyota Kerala
       </div>
     </div>
   );

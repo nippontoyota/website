@@ -8,9 +8,9 @@ import ToastContainer from './ToastContainer';
 import {
   LayoutDashboard,
   Car,
-  Tag,
+  IndianRupee,
   BookOpen,
-  Sparkles,
+  Megaphone,
   MapPin,
   Inbox,
   Share2,
@@ -19,21 +19,37 @@ import {
   X,
   Sun,
   Moon,
+  ExternalLink,
 } from 'lucide-react';
 
 interface AdminShellProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS = [
-  { href: '/team-portal', label: 'Overview', icon: LayoutDashboard },
-  { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car },
-  { href: '/team-portal/pricing', label: 'Pricing', icon: Tag },
-  { href: '/team-portal/brochures', label: 'Brochures', icon: BookOpen },
-  { href: '/team-portal/campaigns', label: 'Campaigns', icon: Sparkles },
-  { href: '/team-portal/branches', label: 'Branches', icon: MapPin },
-  { href: '/team-portal/socials', label: 'Socials', icon: Share2 },
-  { href: '/team-portal/leads', label: 'Leads', icon: Inbox },
+const NAV_GROUPS = [
+  {
+    label: 'Daily Operations',
+    items: [
+      { href: '/team-portal', label: 'Overview', icon: LayoutDashboard },
+      { href: '/team-portal/leads', label: 'Customer Leads', icon: Inbox },
+    ],
+  },
+  {
+    label: 'Showroom & Pricing',
+    items: [
+      { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car },
+      { href: '/team-portal/pricing', label: 'Pricing & RTO', icon: IndianRupee },
+      { href: '/team-portal/brochures', label: 'Brochures', icon: BookOpen },
+    ],
+  },
+  {
+    label: 'Website & Outlets',
+    items: [
+      { href: '/team-portal/campaigns', label: 'Hero & Banners', icon: Megaphone },
+      { href: '/team-portal/branches', label: 'Branches', icon: MapPin },
+      { href: '/team-portal/socials', label: 'Social Links', icon: Share2 },
+    ],
+  },
 ];
 
 function subscribeTheme(callback: () => void) {
@@ -48,14 +64,14 @@ function subscribeTheme(callback: () => void) {
 function getThemeSnapshot(): 'dark' | 'light' {
   try {
     const saved = localStorage.getItem('nippon_admin_theme');
-    return saved === 'light' ? 'light' : 'dark';
+    return saved === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
 function getServerThemeSnapshot(): 'dark' | 'light' {
-  return 'dark';
+  return 'light';
 }
 
 export default function AdminShell({ children }: AdminShellProps) {
@@ -67,7 +83,7 @@ export default function AdminShell({ children }: AdminShellProps) {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   const toggleTheme = useCallback(() => {
-    const next = theme === 'dark' ? 'light' : 'dark';
+    const next = theme === 'light' ? 'dark' : 'light';
     try {
       localStorage.setItem('nippon_admin_theme', next);
       window.dispatchEvent(new Event('nippon-theme-change'));
@@ -88,267 +104,186 @@ export default function AdminShell({ children }: AdminShellProps) {
     }
   };
 
+  const renderNav = (groupPrefix: string, onNavigate?: () => void) => (
+    <LayoutGroup id={groupPrefix}>
+      <nav className="space-y-5">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            <div className="px-3 mb-1.5 text-[11px] font-medium text-[var(--adm-fg-subtle)]">
+              {group.label}
+            </div>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const { icon: Icon, href, label } = item;
+                const isActive =
+                  pathname === href || pathname === href.replace('/team-portal', '/admin');
+
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={onNavigate}
+                    className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                      isActive
+                        ? 'font-semibold text-[var(--adm-nav-active-fg)]'
+                        : 'font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId={`${groupPrefix}-active`}
+                        className="absolute inset-0 rounded-lg pointer-events-none"
+                        style={{ backgroundColor: 'var(--adm-nav-active-bg)' }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <Icon
+                      size={17}
+                      strokeWidth={isActive ? 2 : 1.75}
+                      className="relative z-10 shrink-0"
+                    />
+                    <span className="relative z-10">{label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+    </LayoutGroup>
+  );
+
   return (
     <div
       data-admin-theme={theme}
-      className={`admin-shell-root min-h-screen flex flex-col font-sans transition-colors duration-200 ${
-        theme === 'dark' ? 'bg-[#070709] text-white' : 'bg-[#f4f5f8] text-zinc-900'
-      }`}
+      className="admin-shell-root min-h-screen flex flex-col font-sans transition-colors duration-200"
+      style={{ backgroundColor: 'var(--adm-bg)', color: 'var(--adm-fg)' }}
     >
-      {/* Top Bar - Clean & De-bloated */}
+      {/* Top Bar */}
       <header
-        className={`admin-header h-16 border-b sticky top-0 z-40 px-3.5 sm:px-8 flex items-center justify-between backdrop-blur-xl transition-colors duration-200 ${
-          theme === 'dark' ? 'border-white/10 bg-black/80' : 'border-zinc-200 bg-white/95 shadow-xs'
-        }`}
+        className="h-14 border-b sticky top-0 z-40 px-4 sm:px-6 flex items-center justify-between backdrop-blur-md transition-colors"
+        style={{
+          backgroundColor: 'var(--adm-surface)',
+          borderColor: 'var(--adm-border)',
+        }}
       >
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className={`md:hidden p-2 transition-colors ${
-              theme === 'dark' ? 'text-white/70 hover:text-white' : 'text-zinc-600 hover:text-zinc-900'
-            }`}
+            className="md:hidden p-1.5 rounded-lg text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
             aria-label="Toggle Navigation"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
-          {/* Clean Brand Typography - Just NIPPON TOYOTA */}
-          <Link href="/team-portal" className="group">
-            <span
-              className={`font-display text-base font-black tracking-tight uppercase transition-colors ${
-                theme === 'dark' ? 'text-white' : 'text-zinc-900'
-              }`}
-            >
-              NIPPON TOYOTA
+          <Link href="/team-portal" className="flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-[#eb0a1e]" />
+            <span className="text-sm font-semibold tracking-tight text-[var(--adm-fg)]">
+              Nippon Toyota
+            </span>
+            <span className="hidden sm:inline text-xs text-[var(--adm-fg-subtle)] font-normal">
+              Team Portal
             </span>
           </Link>
         </div>
 
-        {/* Right Header Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Dark / Light Theme Toggle - Icon Only */}
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            target="_blank"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] text-xs font-medium text-[var(--adm-fg)] transition-colors"
+          >
+            <span>View Website</span>
+            <ExternalLink size={13} className="text-[var(--adm-fg-subtle)]" />
+          </Link>
+
           <button
             type="button"
             onClick={toggleTheme}
-            className={`w-9 h-9 rounded-md border flex items-center justify-center transition-all cursor-pointer ${
-              theme === 'dark'
-                ? 'border-white/15 bg-white/[0.04] hover:bg-white/10 text-white/80 hover:text-white'
-                : 'border-zinc-200 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-950 shadow-xs'
-            }`}
-            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+            className="w-8 h-8 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] flex items-center justify-center text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] transition-colors cursor-pointer"
+            title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
             aria-label="Toggle theme"
           >
-            {theme === 'dark' ? (
-              <Sun size={16} className="text-amber-400" />
-            ) : (
-              <Moon size={16} className="text-zinc-700" />
-            )}
+            {theme === 'dark' ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} />}
           </button>
 
-          {/* Logout Button */}
           <button
+            type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className={`px-3 py-1.5 border text-xs font-display font-medium tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer rounded-md ${
-              theme === 'dark'
-                ? 'border-white/10 hover:border-red-500/40 hover:bg-red-500/10 text-white/70 hover:text-red-400'
-                : 'border-zinc-200 hover:border-red-500/40 hover:bg-red-50 text-zinc-600 hover:text-red-600 shadow-xs'
-            }`}
-            title="Log out of admin"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30 text-xs font-medium text-[var(--adm-fg-muted)] transition-colors cursor-pointer"
+            title="Sign out"
           >
             <LogOut size={14} />
-            <span className="hidden sm:inline">Logout</span>
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </header>
 
-      {/* Main Layout Container */}
+      {/* Main Layout */}
       <div className="flex-1 flex overflow-hidden">
         {/* Desktop Sidebar */}
         <aside
-          className={`admin-sidebar w-64 border-r hidden md:flex flex-col shrink-0 p-4 transition-colors duration-200 ${
-            theme === 'dark' ? 'border-white/10 bg-black/40' : 'border-zinc-200 bg-white shadow-xs'
-          }`}
+          className="w-60 border-r hidden md:flex flex-col shrink-0 p-4 overflow-y-auto"
+          style={{
+            backgroundColor: 'var(--adm-surface)',
+            borderColor: 'var(--adm-border)',
+          }}
         >
-          <div
-            className={`px-3 py-2 text-[9px] font-display font-bold tracking-[0.25em] uppercase ${
-              theme === 'dark' ? 'text-white/40' : 'text-zinc-400'
-            }`}
-          >
-            NAVIGATION
-          </div>
-          <LayoutGroup id="desktop-sidebar-nav">
-            <nav className="space-y-1 relative">
-              {NAV_ITEMS.map((item) => {
-                const { icon: Icon, href, label } = item;
-                const isActive = pathname === href || pathname === href.replace('/team-portal', '/admin');
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    data-active={isActive ? 'true' : 'false'}
-                    className={`admin-nav-item group relative flex items-center gap-3 px-3 py-2.5 text-xs font-display tracking-wider uppercase transition-colors duration-200 border border-transparent ${
-                      isActive
-                        ? theme === 'dark'
-                          ? 'admin-nav-active text-white font-bold'
-                          : 'admin-nav-active text-[#eb0a1e] font-bold'
-                        : theme === 'dark'
-                        ? 'text-white/60 hover:text-white hover:bg-white/[0.03]'
-                        : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
-                    }`}
-                  >
-                    {/* Magnetic Glide Active Indicator */}
-                    {isActive && (
-                      <motion.div
-                        layoutId="desktop-active-nav-indicator"
-                        className={`absolute inset-0 z-0 pointer-events-none border ${
-                          theme === 'dark'
-                            ? 'border-[#eb0a1e]/70 bg-[#eb0a1e]/10 shadow-[0_0_20px_rgba(235,10,30,0.18)]'
-                            : 'border-[#eb0a1e] bg-[#fef2f2] shadow-xs'
-                        }`}
-                        transition={{
-                          type: 'spring',
-                          stiffness: 480,
-                          damping: 36,
-                          mass: 0.5,
-                        }}
-                      >
-                        {/* Precision Left Red Blade */}
-                        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#eb0a1e] shadow-[0_0_8px_rgba(235,10,30,0.7)]" />
-                      </motion.div>
-                    )}
-
-                    <Icon
-                      size={16}
-                      style={isActive && theme === 'light' ? { color: '#eb0a1e' } : undefined}
-                      className={`relative z-10 shrink-0 transition-colors duration-200 ${
-                        isActive
-                          ? 'text-[#eb0a1e]'
-                          : theme === 'dark'
-                          ? 'text-white/40 group-hover:text-white/80'
-                          : 'text-zinc-400 group-hover:text-zinc-700'
-                      }`}
-                    />
-                    <span
-                      style={isActive && theme === 'light' ? { color: '#eb0a1e' } : undefined}
-                      className={`relative z-10 transition-colors duration-200 ${
-                        isActive
-                          ? theme === 'dark'
-                            ? 'text-white'
-                            : 'text-[#eb0a1e]'
-                          : ''
-                      }`}
-                    >
-                      {label}
-                    </span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </LayoutGroup>
+          {renderNav('desktop-nav')}
         </aside>
 
-        {/* Mobile Slide-Over Drawer */}
+        {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden bg-black/80 backdrop-blur-md flex">
+          <div
+            className="fixed inset-0 z-50 md:hidden backdrop-blur-sm flex"
+            style={{ backgroundColor: 'var(--adm-modal-backdrop)' }}
+          >
             <div
-              className={`admin-drawer w-72 max-w-[85vw] border-r p-5 sm:p-6 flex flex-col justify-between h-full ${
-                theme === 'dark' ? 'bg-[#0c0c0e] border-white/15' : 'bg-white border-zinc-200 shadow-xl'
-              }`}
+              className="w-72 max-w-[85vw] border-r p-5 flex flex-col justify-between h-full overflow-y-auto"
+              style={{
+                backgroundColor: 'var(--adm-surface)',
+                borderColor: 'var(--adm-border)',
+              }}
             >
               <div>
-                <div
-                  className={`flex items-center justify-between mb-6 pb-4 border-b ${
-                    theme === 'dark' ? 'border-white/10' : 'border-zinc-200'
-                  }`}
-                >
-                  <span
-                    className={`font-display text-sm font-black tracking-tight uppercase ${
-                      theme === 'dark' ? 'text-white' : 'text-zinc-900'
-                    }`}
-                  >
-                    NIPPON TOYOTA
-                  </span>
+                <div className="flex items-center justify-between mb-6 pb-4 border-b border-[var(--adm-border)]">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#eb0a1e]" />
+                    <span className="text-sm font-semibold text-[var(--adm-fg)]">
+                      Nippon Toyota
+                    </span>
+                  </div>
                   <button
+                    type="button"
                     onClick={() => setMobileOpen(false)}
-                    className={theme === 'dark' ? 'text-white/60 hover:text-white' : 'text-zinc-600 hover:text-zinc-900'}
+                    className="p-1.5 rounded-lg text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]"
                   >
-                    <X size={20} />
+                    <X size={18} />
                   </button>
                 </div>
 
-                <LayoutGroup id="mobile-sidebar-nav">
-                  <nav className="space-y-1 relative">
-                    {NAV_ITEMS.map((item) => {
-                      const { icon: Icon, href, label } = item;
-                      const isActive = pathname === href || pathname === href.replace('/team-portal', '/admin');
-                      return (
-                        <Link
-                          key={href}
-                          href={href}
-                          data-active={isActive ? 'true' : 'false'}
-                          onClick={() => setMobileOpen(false)}
-                          className={`admin-nav-item group relative flex items-center gap-3 px-3.5 py-3 text-xs font-display tracking-wider uppercase transition-colors duration-200 border border-transparent ${
-                            isActive
-                              ? theme === 'dark'
-                                ? 'admin-nav-active text-white font-bold'
-                                : 'admin-nav-active text-[#eb0a1e] font-bold'
-                              : theme === 'dark'
-                              ? 'text-white/70 hover:text-white hover:bg-white/[0.04]'
-                              : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
-                          }`}
-                        >
-                          {isActive && (
-                            <motion.div
-                              layoutId="mobile-active-nav-indicator"
-                              className={`absolute inset-0 z-0 pointer-events-none border ${
-                                theme === 'dark'
-                                  ? 'border-[#eb0a1e]/70 bg-[#eb0a1e]/10 shadow-[0_0_20px_rgba(235,10,30,0.18)]'
-                                  : 'border-[#eb0a1e] bg-[#fef2f2] shadow-xs'
-                              }`}
-                              transition={{
-                                type: 'spring',
-                                stiffness: 480,
-                                damping: 36,
-                                mass: 0.5,
-                              }}
-                            >
-                              <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#eb0a1e] shadow-[0_0_8px_rgba(235,10,30,0.7)]" />
-                            </motion.div>
-                          )}
-                          <Icon
-                            size={18}
-                            style={isActive && theme === 'light' ? { color: '#eb0a1e' } : undefined}
-                            className={`relative z-10 shrink-0 transition-colors duration-200 ${
-                              isActive ? 'text-[#eb0a1e]' : 'opacity-40'
-                            }`}
-                          />
-                          <span
-                            style={isActive && theme === 'light' ? { color: '#eb0a1e' } : undefined}
-                            className={`relative z-10 transition-colors duration-200 ${
-                              isActive
-                                ? theme === 'dark'
-                                  ? 'text-white'
-                                  : 'text-[#eb0a1e]'
-                                : ''
-                            }`}
-                          >
-                            {label}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </nav>
-                </LayoutGroup>
+                {renderNav('mobile-nav', () => setMobileOpen(false))}
               </div>
 
-              <div className={`pt-4 border-t ${theme === 'dark' ? 'border-white/10' : 'border-zinc-200'}`}>
-                <button
-                  onClick={handleLogout}
-                  className="w-full py-2.5 px-3 border border-red-500/30 text-red-500 text-xs font-display font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-red-500/10 rounded-md"
+              <div className="pt-4 border-t border-[var(--adm-border)] space-y-2">
+                <Link
+                  href="/"
+                  target="_blank"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full py-2 px-3 rounded-lg border border-[var(--adm-border-strong)] text-xs font-medium text-[var(--adm-fg)] flex items-center justify-center gap-2 hover:bg-[var(--adm-hover)]"
                 >
-                  <LogOut size={16} />
-                  <span>Logout</span>
+                  <span>View Live Website</span>
+                  <ExternalLink size={14} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full py-2 px-3 rounded-lg border border-red-500/25 text-red-500 text-xs font-medium flex items-center justify-center gap-2 hover:bg-red-500/10"
+                >
+                  <LogOut size={14} />
+                  <span>Sign out</span>
                 </button>
               </div>
             </div>
@@ -356,13 +291,12 @@ export default function AdminShell({ children }: AdminShellProps) {
           </div>
         )}
 
-        {/* Page Content Viewport */}
-        <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full">
+        {/* Content Area */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
           {children}
         </main>
       </div>
 
-      {/* Global Executive Toast Feedback */}
       <ToastContainer theme={theme} />
     </div>
   );

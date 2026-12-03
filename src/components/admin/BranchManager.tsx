@@ -9,28 +9,27 @@ import {
   Edit3,
   Trash2,
   ExternalLink,
-  X,
   Save,
-  Building2,
   Search,
 } from 'lucide-react';
 import { BranchLocation } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
+import { AdminBadge, AdminButton, AdminModal, AdminPageHeader } from './AdminUI';
 
 interface BranchManagerProps {
   initialBranches: BranchLocation[];
 }
 
+const CITIES = ['All', 'Kochi', 'Trivandrum', 'Thrissur', 'Kozhikode', 'Kottayam', 'Kollam'];
+
 export default function BranchManager({ initialBranches }: BranchManagerProps) {
   const [branches, setBranches] = useState<BranchLocation[]>(initialBranches);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCity, setSelectedCity] = useState<string>('ALL');
+  const [selectedCity, setSelectedCity] = useState<string>('All');
 
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<BranchLocation | null>(null);
 
-  // Form State
   const [name, setName] = useState('');
   const [type, setType] = useState<'3S_FACILITY' | 'SHOWROOM' | 'SERVICE'>('3S_FACILITY');
   const [city, setCity] = useState('Kochi');
@@ -40,16 +39,7 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
   const [timing, setTiming] = useState('Mon–Sat: 9:00 AM – 7:00 PM | Sun: 10:00 AM – 5:00 PM');
   const [mapUrl, setMapUrl] = useState('');
   const [isMainBranch, setIsMainBranch] = useState(false);
-
   const [saving, setSaving] = useState(false);
-
-  const notify = (type: 'success' | 'error', message: string) => {
-    if (type === 'success') {
-      toast.success(message);
-    } else {
-      toast.error(message);
-    }
-  };
 
   const openAddModal = () => {
     setEditingBranch(null);
@@ -82,7 +72,7 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !city || !phone) {
-      notify('error', 'Name, City, and Phone are required.');
+      toast.error('Branch name, city, and phone are required.');
       return;
     }
 
@@ -112,22 +102,22 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
 
       if (editingBranch) {
         setBranches((prev) => prev.map((b) => (b.id === payload.id ? payload : b)));
-        notify('success', `Updated ${payload.name}`);
+        toast.success(`Updated ${payload.name}`);
       } else {
         setBranches((prev) => [...prev, payload]);
-        notify('success', `Added ${payload.name}`);
+        toast.success(`Added ${payload.name}`);
       }
 
       setIsModalOpen(false);
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Save failed');
+      toast.error(err instanceof Error ? err.message : 'Save failed');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (b: BranchLocation) => {
-    if (!window.confirm(`Are you sure you want to delete ${b.name}?`)) return;
+    if (!window.confirm(`Remove ${b.name}?`)) return;
 
     try {
       const res = await fetch(`/api/admin/branches?id=${encodeURIComponent(b.id)}`, {
@@ -136,76 +126,70 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
       if (!res.ok) throw new Error('Failed to delete branch');
 
       setBranches((prev) => prev.filter((item) => item.id !== b.id));
-      notify('success', `Removed ${b.name}`);
+      toast.success(`Removed ${b.name}`);
     } catch (err) {
       console.error(err);
-      notify('error', 'Failed to delete branch');
+      toast.error('Failed to remove branch');
     }
   };
 
-  // Filter Branches
   const filtered = branches.filter((b) => {
     const matchesSearch =
       b.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       b.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
       b.address.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesCity = selectedCity === 'ALL' || b.city.toLowerCase() === selectedCity.toLowerCase();
+    const matchesCity = selectedCity === 'All' || b.city.toLowerCase() === selectedCity.toLowerCase();
     return matchesSearch && matchesCity;
   });
 
-  const CITIES = ['ALL', 'Kochi', 'Trivandrum', 'Thrissur', 'Kozhikode', 'Kottayam', 'Kollam'];
+  const typeLabel = (t: BranchLocation['type']) => {
+    if (t === '3S_FACILITY') return '3S Facility';
+    if (t === 'SHOWROOM') return 'Showroom';
+    return 'Service Center';
+  };
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <span className="text-[9px] font-display font-bold tracking-[0.25em] text-[#eb0a1e] uppercase block mb-1">
-            LOCATIONS ({branches.length})
-          </span>
-          <h1 className="font-druk text-3xl text-white uppercase tracking-wider">
-            BRANCH DIRECTORY
-          </h1>
-          <p className="text-xs text-white/60 font-light">
-            Manage showroom addresses, phone numbers, WhatsApp desks, and map locations.
-          </p>
-        </div>
+      <AdminPageHeader
+        title={`Branches (${branches.length})`}
+        description="Manage dealership addresses, helplines, WhatsApp desks, and map links."
+        actions={
+          <AdminButton onClick={openAddModal}>
+            <Plus size={16} />
+            <span>Add Branch</span>
+          </AdminButton>
+        }
+      />
 
-        <button
-          onClick={openAddModal}
-          className="py-2.5 px-4 bg-[#eb0a1e] hover:bg-[#c90819] text-white font-display text-xs font-bold tracking-wider uppercase flex items-center gap-2 cursor-pointer shadow-[0_5px_20px_rgba(235,10,30,0.3)] shrink-0"
-        >
-          <Plus size={16} />
-          <span>Add Branch</span>
-        </button>
-      </div>
-
-      {/* Search & City Filter */}
+      {/* Search & City Filters */}
       <div className="flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
+          <Search
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
+          />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search branches by location or street..."
-            className="w-full pl-10 pr-4 py-2.5 bg-black/60 border border-white/10 focus:border-[#eb0a1e] text-xs text-white placeholder:text-white/30 tracking-wider outline-none"
+            placeholder="Search branches by city or street..."
+            className="adm-input w-full pl-10 pr-4 py-2 text-sm"
           />
         </div>
 
-        {/* City Filter Pills */}
-        <div className="flex flex-wrap gap-1.5 items-center">
+        <div className="flex flex-wrap gap-2 items-center">
           {CITIES.map((c) => {
             const isSelected = selectedCity === c;
             return (
               <button
                 key={c}
+                type="button"
                 onClick={() => setSelectedCity(c)}
-                className={`py-1 px-3 text-[10px] font-display font-bold tracking-wider uppercase border transition-colors ${
+                className={`rounded-full px-3.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[#eb0a1e] bg-[#eb0a1e]/20 text-white'
-                    : 'border-white/10 bg-black/40 text-white/50 hover:text-white'
+                    ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
+                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
                 }`}
               >
                 {c}
@@ -216,87 +200,78 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
       </div>
 
       {/* Branches Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((b) => (
           <div
             key={b.id}
-            className="border border-white/10 bg-black/60 hover:border-white/25 transition-all p-5 flex flex-col justify-between"
+            className="adm-surface rounded-xl p-5 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
           >
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[9px] font-display font-bold tracking-[0.2em] text-[#eb0a1e] uppercase">
-                  {b.type.replace('_', ' ')}
-                </span>
-                {b.isMainBranch && (
-                  <span className="px-2 py-0.5 text-[8px] font-display font-bold uppercase bg-white/10 border border-white/20 text-white flex items-center gap-1">
-                    <Building2 size={10} className="text-[#eb0a1e]" />
-                    HEADQUARTERS
-                  </span>
-                )}
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <AdminBadge tone="neutral">{typeLabel(b.type)}</AdminBadge>
+                {b.isMainBranch && <AdminBadge tone="danger">HQ</AdminBadge>}
               </div>
 
-              <h3 className="font-druk text-xl text-white uppercase tracking-wider mb-2">
+              <h3 className="text-base font-semibold text-[var(--adm-fg)] mb-1.5">
                 {b.name}
               </h3>
-              <p className="text-xs text-white/60 font-light mb-4 leading-relaxed">
+              <p className="text-xs text-[var(--adm-fg-muted)] leading-relaxed mb-4">
                 {b.address}
               </p>
 
-              <div className="space-y-2 py-3 border-y border-white/10 text-xs font-mono text-white/80">
+              <div className="space-y-2 py-3 border-y border-[var(--adm-border)] text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-white/40 font-display uppercase text-[10px]">Helpline</span>
-                  <a href={`tel:${b.phone}`} className="hover:text-white hover:underline flex items-center gap-1">
-                    <Phone size={11} className="text-[#eb0a1e]" />
-                    {b.phone}
+                  <span className="text-[var(--adm-fg-subtle)]">Phone</span>
+                  <a
+                    href={`tel:${b.phone}`}
+                    className="font-medium text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center gap-1"
+                  >
+                    <Phone size={12} />
+                    <span>{b.phone}</span>
                   </a>
                 </div>
 
                 {b.whatsapp && (
                   <div className="flex items-center justify-between">
-                    <span className="text-white/40 font-display uppercase text-[10px]">WhatsApp</span>
+                    <span className="text-[var(--adm-fg-subtle)]">WhatsApp</span>
                     <a
                       href={`https://wa.me/${b.whatsapp.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-emerald-400 hover:underline flex items-center gap-1"
+                      className="font-medium text-emerald-600 hover:underline inline-flex items-center gap-1"
                     >
-                      <MessageSquare size={11} />
-                      {b.whatsapp}
+                      <MessageSquare size={12} />
+                      <span>{b.whatsapp}</span>
                     </a>
                   </div>
                 )}
 
-                <div className="text-[11px] text-white/50 pt-1">
-                  {b.timing}
-                </div>
+                <div className="text-[var(--adm-fg-subtle)] pt-1">{b.timing}</div>
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="pt-4 flex items-center justify-between text-xs font-display">
+            <div className="pt-4 flex items-center justify-between text-xs">
               <a
                 href={b.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white/60 hover:text-white flex items-center gap-1 text-[11px] uppercase tracking-wider"
+                className="text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] inline-flex items-center gap-1 font-medium"
               >
-                <MapPin size={12} className="text-[#eb0a1e]" />
-                <span>Google Map</span>
+                <MapPin size={13} className="text-[#eb0a1e]" />
+                <span>Map</span>
                 <ExternalLink size={11} />
               </a>
 
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => openEditModal(b)}
-                  className="py-1 px-2.5 bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1"
-                >
-                  <Edit3 size={11} />
+              <div className="flex items-center gap-1.5">
+                <AdminButton variant="secondary" className="py-1 px-2.5 text-xs" onClick={() => openEditModal(b)}>
+                  <Edit3 size={12} />
                   <span>Edit</span>
-                </button>
+                </AdminButton>
                 <button
+                  type="button"
                   onClick={() => handleDelete(b)}
-                  className="p-1.5 text-white/30 hover:text-red-400"
-                  title="Remove Branch"
+                  className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                  title="Remove branch"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -306,165 +281,146 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
         ))}
       </div>
 
-      {/* Add / Edit Branch Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-[#0d0d10] border border-white/20 p-5 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95)] max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
-              <h2 className="font-druk text-xl text-white uppercase tracking-wider">
-                {editingBranch ? 'EDIT BRANCH' : 'ADD NEW BRANCH'}
-              </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-white/50 hover:text-white">
-                <X size={18} />
-              </button>
+        <AdminModal
+          title={editingBranch ? `Edit ${editingBranch.name}` : 'Add Branch'}
+          subtitle="Updates apply directly to dealership listings."
+          onClose={() => setIsModalOpen(false)}
+        >
+          <form onSubmit={handleSave} className="p-6 space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                Branch Name *
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Kochi — Kalamassery"
+                className="adm-input w-full px-3.5 py-2 text-sm"
+                required
+              />
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs font-sans">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                  Branch Name *
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                  Facility Type
+                </label>
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value as '3S_FACILITY' | 'SHOWROOM' | 'SERVICE')}
+                  className="adm-input w-full px-3 py-2 text-sm"
+                >
+                  <option value="3S_FACILITY">3S Facility (Sales + Service)</option>
+                  <option value="SHOWROOM">Showroom Only</option>
+                  <option value="SERVICE">Service Center Only</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                  City *
                 </label>
                 <input
                   type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Kochi — Kalamassery"
-                  className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 focus:border-[#eb0a1e] text-white outline-none"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Kochi"
+                  className="adm-input w-full px-3.5 py-2 text-sm"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                Full Address
+              </label>
+              <textarea
+                rows={2}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Street, landmark, city, PIN code"
+                className="adm-input w-full px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                  Phone *
+                </label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+91 484 255 5555"
+                  className="adm-input w-full px-3.5 py-2 text-sm"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                    Facility Type
-                  </label>
-                  <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value as '3S_FACILITY' | 'SHOWROOM' | 'SERVICE')}
-                    className="w-full px-3 py-2 bg-[#121216] border border-white/15 text-white outline-none"
-                  >
-                    <option value="3S_FACILITY">3S Facility (Sales + Service + Spares)</option>
-                    <option value="SHOWROOM">Showroom Only</option>
-                    <option value="SERVICE">Service Center Only</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                    City *
-                  </label>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Kochi"
-                    className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 text-white outline-none"
-                    required
-                  />
-                </div>
-              </div>
-
               <div>
-                <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                  Full Postal Address
-                </label>
-                <textarea
-                  rows={2}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Street, Landmark, City, PIN"
-                  className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 text-white outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                    Phone Helpline *
-                  </label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 484 255 5555"
-                    className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 text-white font-mono outline-none"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                    WhatsApp Desk Number
-                  </label>
-                  <input
-                    type="text"
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
-                    placeholder="+91 98470 12345"
-                    className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 text-white font-mono outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                  Operating Timings
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                  WhatsApp
                 </label>
                 <input
                   type="text"
-                  value={timing}
-                  onChange={(e) => setTiming(e.target.value)}
-                  className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 text-white outline-none"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="+91 98470 12345"
+                  className="adm-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
+            </div>
 
-              <div>
-                <label className="block text-[10px] font-display font-bold tracking-wider text-white/60 uppercase mb-1">
-                  Google Maps URL
-                </label>
-                <input
-                  type="text"
-                  value={mapUrl}
-                  onChange={(e) => setMapUrl(e.target.value)}
-                  placeholder="https://maps.google.com/?q=..."
-                  className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 text-white font-mono text-[11px] outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                Working Hours
+              </label>
+              <input
+                type="text"
+                value={timing}
+                onChange={(e) => setTiming(e.target.value)}
+                className="adm-input w-full px-3.5 py-2 text-sm"
+              />
+            </div>
 
-              <div className="flex items-center gap-2 pt-2">
-                <input
-                  type="checkbox"
-                  id="main-branch-toggle"
-                  checked={isMainBranch}
-                  onChange={(e) => setIsMainBranch(e.target.checked)}
-                  className="w-4 h-4 accent-[#eb0a1e]"
-                />
-                <label htmlFor="main-branch-toggle" className="text-xs text-white/80 cursor-pointer">
-                  Mark as Nippon Toyota Kerala Headquarters / Primary Facility
-                </label>
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                Google Maps Link
+              </label>
+              <input
+                type="text"
+                value={mapUrl}
+                onChange={(e) => setMapUrl(e.target.value)}
+                placeholder="https://maps.google.com/?q=..."
+                className="adm-input w-full px-3.5 py-2 text-xs font-mono"
+              />
+            </div>
 
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="py-2 px-4 border border-white/15 text-white/70 hover:text-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="py-2 px-5 bg-[#eb0a1e] hover:bg-[#c90819] text-white font-bold uppercase tracking-wider flex items-center gap-2"
-                >
-                  <Save size={14} />
-                  <span>{saving ? 'Saving...' : 'Save Branch'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <label className="flex items-center gap-2 text-sm text-[var(--adm-fg)] cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={isMainBranch}
+                onChange={(e) => setIsMainBranch(e.target.checked)}
+                className="w-4 h-4 accent-[#eb0a1e]"
+              />
+              <span>Mark as main headquarters</span>
+            </label>
+
+            <div className="pt-4 border-t border-[var(--adm-border)] flex items-center justify-end gap-2.5">
+              <AdminButton type="button" variant="secondary" onClick={() => setIsModalOpen(false)}>
+                Cancel
+              </AdminButton>
+              <AdminButton type="submit" disabled={saving}>
+                <Save size={14} />
+                <span>{saving ? 'Saving...' : 'Save Branch'}</span>
+              </AdminButton>
+            </div>
+          </form>
+        </AdminModal>
       )}
     </div>
   );

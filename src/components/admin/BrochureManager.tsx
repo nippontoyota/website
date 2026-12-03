@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { VehicleModel } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
+import { AdminBadge, AdminButton, AdminPageHeader } from './AdminUI';
 
 interface BrochureManagerProps {
   initialVehicles: VehicleModel[];
@@ -28,14 +29,6 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
   const [urlInputValue, setUrlInputValue] = useState<string>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const notify = (type: 'success' | 'error', message: string) => {
-    if (type === 'success') {
-      toast.success(message);
-    } else {
-      toast.error(message);
-    }
-  };
-
   const filtered = vehicles.filter(
     (v) =>
       v.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -44,7 +37,6 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
 
   const linkedCount = vehicles.filter((v) => Boolean(v.brochureUrl)).length;
 
-  // Upload handler for a specific vehicle
   const handleFileUpload = async (vehicleId: string, file: File) => {
     if (!file) return;
     setUploadingId(vehicleId);
@@ -54,7 +46,6 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
       formData.append('file', file);
       formData.append('type', 'brochures');
 
-      // 1. Upload to storage
       const uploadRes = await fetch('/api/admin/upload', {
         method: 'POST',
         body: formData,
@@ -66,43 +57,33 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
         uploadData = JSON.parse(uploadText);
       } catch {
         if (uploadRes.status === 413) {
-          throw new Error('Brochure PDF is too large. Please upload a PDF under 4.5MB.');
+          throw new Error('Brochure PDF is too large. Keep PDFs under 4.5MB.');
         }
-        throw new Error(`Upload server error (${uploadRes.status}): ${uploadText.slice(0, 100)}`);
+        throw new Error(`Upload error (${uploadRes.status})`);
       }
 
       if (!uploadRes.ok || !uploadData.url) throw new Error(uploadData.error || 'Upload failed');
 
-      // 2. Assign to vehicle
       const updateRes = await fetch('/api/admin/brochures', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ vehicleId, brochureUrl: uploadData.url }),
       });
 
-      const updateText = await updateRes.text();
-      let updateData: { vehicle?: VehicleModel; error?: string } = {};
-      try {
-        updateData = JSON.parse(updateText);
-      } catch {
-        throw new Error(`Server error (${updateRes.status}): ${updateText.slice(0, 100)}`);
-      }
+      const updateData = await updateRes.json();
+      if (!updateRes.ok) throw new Error(updateData.error || 'Failed to link brochure');
 
-      if (!updateRes.ok) throw new Error(updateData.error || 'Failed to link brochure to vehicle');
-
-      // Update state
       setVehicles((prev) =>
         prev.map((v) => (v.id === vehicleId ? { ...v, brochureUrl: uploadData.url } : v))
       );
-      notify('success', `Brochure successfully uploaded and linked to ${updateData.vehicle?.name || 'vehicle'}`);
+      toast.success(`Brochure linked to ${updateData.vehicle?.name || 'vehicle'}`);
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Upload failed');
+      toast.error(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploadingId(null);
     }
   };
 
-  // Manual URL save
   const handleSaveUrl = async (vehicleId: string) => {
     try {
       const updateRes = await fetch('/api/admin/brochures', {
@@ -118,15 +99,14 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
         prev.map((v) => (v.id === vehicleId ? { ...v, brochureUrl: urlInputValue } : v))
       );
       setEditingUrlId(null);
-      notify('success', 'Brochure URL updated.');
+      toast.success('Brochure link saved');
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Save failed');
+      toast.error(err instanceof Error ? err.message : 'Save failed');
     }
   };
 
-  // Clear Brochure Link
   const handleRemoveBrochure = async (vehicleId: string, name: string) => {
-    if (!window.confirm(`Unlink brochure from ${name}?`)) return;
+    if (!window.confirm(`Remove brochure from ${name}?`)) return;
 
     try {
       const updateRes = await fetch('/api/admin/brochures', {
@@ -140,63 +120,50 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
       setVehicles((prev) =>
         prev.map((v) => (v.id === vehicleId ? { ...v, brochureUrl: undefined } : v))
       );
-      notify('success', `Brochure unlinked from ${name}`);
+      toast.success(`Removed brochure from ${name}`);
     } catch (err) {
       console.error(err);
-      notify('error', 'Failed to unlink brochure');
+      toast.error('Failed to remove brochure');
     }
   };
 
-  // Copy Link to Clipboard
   const handleCopy = (id: string, url: string) => {
     const fullUrl = url.startsWith('http') ? url : `${window.location.origin}${url}`;
     navigator.clipboard.writeText(fullUrl);
     setCopiedId(id);
-    toast.success('Brochure link copied to clipboard');
+    toast.success('Copied link');
     setTimeout(() => setCopiedId(null), 2500);
   };
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <span className="text-[9px] font-display font-bold tracking-[0.25em] text-[#eb0a1e] uppercase block mb-1">
-            BROCHURES
-          </span>
-          <h1 className="font-druk text-3xl text-white uppercase tracking-wider">
-            PDF BROCHURES
-          </h1>
-          <p className="text-xs text-white/60 font-light">
-            Manage official model PDF brochures and direct download links.
-          </p>
-        </div>
+      <AdminPageHeader
+        title="Brochures"
+        description="Upload or link official PDF brochures for each Toyota model."
+        actions={
+          <AdminBadge tone="success">
+            {linkedCount} of {vehicles.length} models linked
+          </AdminBadge>
+        }
+      />
 
-        {/* Stats Pill */}
-        <div className="flex items-center gap-3">
-          <div className="px-3.5 py-2 border border-white/10 bg-black/60 flex items-center gap-2 text-xs">
-            <span className="text-white/50">Linked:</span>
-            <span className="font-mono font-bold text-emerald-400">
-              {linkedCount} / {vehicles.length} Models
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Search Bar */}
+      {/* Search */}
       <div className="relative max-w-md">
-        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
+        <Search
+          size={16}
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
+        />
         <input
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Filter models (e.g. Fortuner, Hycross)..."
-          className="w-full pl-10 pr-4 py-2.5 bg-black/60 border border-white/10 focus:border-[#eb0a1e] text-xs text-white placeholder:text-white/30 tracking-wider outline-none"
+          placeholder="Search model (e.g. Fortuner, Hycross)..."
+          className="adm-input w-full pl-10 pr-4 py-2 text-sm"
         />
       </div>
 
-      {/* Brochure Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* Brochures Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((v) => {
           const isLinked = Boolean(v.brochureUrl);
           const isUploading = uploadingId === v.id;
@@ -206,97 +173,72 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
           return (
             <div
               key={v.id}
-              className={`border transition-all p-5 flex flex-col justify-between ${
-                isLinked
-                  ? 'border-white/10 bg-black/60 hover:border-white/25'
-                  : 'border-amber-500/30 bg-amber-500/[0.02]'
-              }`}
+              className="adm-surface rounded-xl p-5 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
             >
               <div>
-                {/* Header Status */}
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[9px] font-display font-bold tracking-[0.2em] text-[#eb0a1e] uppercase">
-                    {v.category.join(' · ')}
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="text-xs font-medium text-[var(--adm-fg-subtle)] uppercase">
+                    {v.category.slice(0, 2).join(' · ')}
                   </span>
-                  <span
-                    className={`px-2 py-0.5 text-[9px] font-display font-bold uppercase tracking-wider flex items-center gap-1 ${
-                      isLinked
-                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                    }`}
-                  >
-                    {isLinked ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
-                    <span>{isLinked ? 'Brochure Active' : 'Pending PDF'}</span>
-                  </span>
+                  <AdminBadge tone={isLinked ? 'success' : 'warning'}>
+                    {isLinked ? <CheckCircle2 size={11} /> : <AlertCircle size={11} />}
+                    <span>{isLinked ? 'PDF Ready' : 'Missing PDF'}</span>
+                  </AdminBadge>
                 </div>
 
-                {/* Car Render Snippet */}
-                <div className="w-full h-28 bg-white/[0.02] border border-white/5 relative mb-3 flex items-center justify-center overflow-hidden">
+                <div className="adm-surface-muted w-full h-28 rounded-lg relative mb-3 flex items-center justify-center overflow-hidden">
                   {v.image ? (
-                    <Image
-                      src={v.image}
-                      alt={v.name}
-                      fill
-                      className="object-contain p-2"
-                      unoptimized
-                    />
+                    <Image src={v.image} alt={v.name} fill className="object-contain p-2.5" unoptimized />
                   ) : (
-                    <span className="text-[10px] text-white/30">No Image</span>
+                    <span className="text-xs text-[var(--adm-fg-subtle)]">No image</span>
                   )}
                 </div>
 
-                {/* Car Title */}
-                <h3 className="font-druk text-xl text-white uppercase tracking-wider mb-1">
-                  {v.name}
-                </h3>
+                <h3 className="text-base font-semibold text-[var(--adm-fg)] mb-2">{v.name}</h3>
 
-                {/* Brochure Path info */}
                 {isEditing ? (
-                  <div className="space-y-2 my-3">
+                  <div className="space-y-2 mb-3">
                     <input
                       type="text"
                       value={urlInputValue}
                       onChange={(e) => setUrlInputValue(e.target.value)}
-                      placeholder="/uploads/brochures/filename.pdf or https://..."
-                      className="w-full px-2.5 py-1.5 bg-white/[0.05] border border-white/20 text-xs font-mono text-white outline-none"
+                      placeholder="/brochures/model.pdf or https://..."
+                      className="adm-input w-full px-3 py-1.5 text-xs font-mono"
                     />
                     <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleSaveUrl(v.id)}
-                        className="py-1 px-3 bg-[#eb0a1e] text-white text-[10px] font-display font-bold uppercase tracking-wider"
-                      >
-                        Save URL
-                      </button>
-                      <button
+                      <AdminButton className="py-1 px-3 text-xs" onClick={() => handleSaveUrl(v.id)}>
+                        Save
+                      </AdminButton>
+                      <AdminButton
+                        variant="ghost"
+                        className="py-1 px-2 text-xs"
                         onClick={() => setEditingUrlId(null)}
-                        className="py-1 px-2 text-white/50 hover:text-white text-[10px] font-display uppercase"
                       >
                         Cancel
-                      </button>
+                      </AdminButton>
                     </div>
                   </div>
                 ) : (
-                  <div className="my-3 py-2 px-3 bg-white/[0.02] border border-white/5 text-[11px] font-mono text-white/60 truncate flex items-center justify-between">
-                    <span className="truncate">{v.brochureUrl || 'No brochure linked yet'}</span>
+                  <div className="adm-surface-muted rounded-lg mb-3 py-2 px-3 text-xs font-mono text-[var(--adm-fg-muted)] flex items-center justify-between gap-2">
+                    <span className="truncate">{v.brochureUrl || 'No brochure linked'}</span>
                     {v.brochureUrl && (
                       <button
+                        type="button"
                         onClick={() => handleCopy(v.id, v.brochureUrl!)}
-                        className="text-white/40 hover:text-white shrink-0 ml-2"
-                        title="Copy Brochure URL"
+                        className="text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] shrink-0 cursor-pointer"
+                        title="Copy link"
                       >
-                        {isCopied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                        {isCopied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                       </button>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-display">
+              <div className="pt-3 border-t border-[var(--adm-border)] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  {/* File Upload Button */}
-                  <label className="py-1.5 px-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-[10px] uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors">
-                    <Upload size={12} />
+                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] px-3 py-1.5 text-xs font-medium text-[var(--adm-fg)] cursor-pointer transition-colors">
+                    <Upload size={13} />
                     <span>{isUploading ? 'Uploading...' : 'Upload PDF'}</span>
                     <input
                       type="file"
@@ -310,41 +252,40 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                     />
                   </label>
 
-                  {/* Edit URL link button */}
                   <button
+                    type="button"
                     onClick={() => {
                       setEditingUrlId(v.id);
                       setUrlInputValue(v.brochureUrl || '');
                     }}
-                    className="p-1.5 text-white/50 hover:text-white"
-                    title="Paste External CDN URL"
+                    className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
+                    title="Paste URL"
                   >
                     <LinkIcon size={14} />
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {isLinked && (
-                    <>
-                      <a
-                        href={v.brochureUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 text-white/60 hover:text-white flex items-center gap-1 text-[11px]"
-                        title="Preview PDF"
-                      >
-                        <ExternalLink size={14} />
-                      </a>
-                      <button
-                        onClick={() => handleRemoveBrochure(v.id, v.name)}
-                        className="p-1.5 text-white/30 hover:text-red-400"
-                        title="Unlink Brochure"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </>
-                  )}
-                </div>
+                {isLinked && (
+                  <div className="flex items-center gap-1">
+                    <a
+                      href={v.brochureUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]"
+                      title="Open PDF"
+                    >
+                      <ExternalLink size={14} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveBrochure(v.id, v.name)}
+                      className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                      title="Unlink PDF"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           );

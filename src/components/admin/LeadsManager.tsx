@@ -11,19 +11,24 @@ import {
 } from 'lucide-react';
 import { LeadRecord, LeadStatus } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
-import { AdminButton, AdminModal, AdminPageHeader } from './AdminUI';
+import { AdminButton, AdminModal, AdminPageHeader, AdminSelect, type AdminSelectOption } from './AdminUI';
 
 interface LeadsManagerProps {
   initialLeads: LeadRecord[];
 }
 
-const STATUS_CONFIG: Record<LeadStatus, { label: string; tone: 'danger' | 'warning' | 'info' | 'success' | 'neutral' }> = {
-  NEW: { label: 'New', tone: 'danger' },
-  CONTACTED: { label: 'Contacted', tone: 'warning' },
-  TEST_DRIVE_SCHEDULED: { label: 'Drive Set', tone: 'info' },
-  BOOKED: { label: 'Booked', tone: 'success' },
-  LOST: { label: 'Closed', tone: 'neutral' },
-};
+const LEAD_STATUS_OPTIONS: AdminSelectOption[] = [
+  { value: 'NEW', label: 'New', dotColor: '#eb0a1e', tone: 'danger' },
+  { value: 'CONTACTED', label: 'Contacted', dotColor: '#d97706', tone: 'warning' },
+  { value: 'TEST_DRIVE_SCHEDULED', label: 'Drive Set', dotColor: '#0284c7', tone: 'info' },
+  { value: 'BOOKED', label: 'Booked', dotColor: '#059669', tone: 'success' },
+  { value: 'LOST', label: 'Closed', dotColor: '#64748b', tone: 'neutral' },
+];
+
+const STATUS_FILTER_OPTIONS: AdminSelectOption[] = [
+  { value: 'ALL', label: 'All statuses' },
+  ...LEAD_STATUS_OPTIONS,
+];
 
 const LEAD_TYPES = [
   { key: 'ALL', label: 'All' },
@@ -54,7 +59,8 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
         body: JSON.stringify({ id, status: newStatus }),
       });
       if (!res.ok) throw new Error('Failed to update lead status');
-      toast.success(`Updated to ${STATUS_CONFIG[newStatus].label}`);
+      const opt = LEAD_STATUS_OPTIONS.find((o) => o.value === newStatus);
+      toast.success(`Updated to ${opt?.label || newStatus}`);
     } catch (err) {
       console.error(err);
       toast.error('Failed to update status');
@@ -163,92 +169,84 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
   const bookedCount = leads.filter((l) => l.status === 'BOOKED').length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
         title={`Customer Leads (${totalCount})`}
-        description="Track inquiries from test drives, trade-ins, price sheets, and brochures."
         actions={
           <AdminButton variant="secondary" onClick={handleExportCSV}>
-            <Download size={15} />
+            <Download size={14} />
             <span>Export CSV ({filteredLeads.length})</span>
           </AdminButton>
         }
       />
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="adm-surface rounded-xl p-4">
-          <span className="text-xs font-medium text-[var(--adm-fg-muted)] block mb-1">
-            Total Leads
-          </span>
-          <span className="text-2xl font-semibold text-[var(--adm-fg)]">{totalCount}</span>
+      {/* Compact Stats + Filters */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
+          <span className="text-xs font-medium text-[var(--adm-fg-muted)]">Total</span>
+          <span className="text-lg font-semibold text-[var(--adm-fg)]">{totalCount}</span>
         </div>
 
-        <div className="adm-surface rounded-xl p-4">
-          <span className="text-xs font-medium text-[#eb0a1e] block mb-1">New</span>
-          <span className="text-2xl font-semibold text-[#eb0a1e]">{newCount}</span>
+        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
+          <span className="text-xs font-medium text-[#eb0a1e]">New</span>
+          <span className="text-lg font-semibold text-[#eb0a1e]">{newCount}</span>
         </div>
 
-        <div className="adm-surface rounded-xl p-4">
-          <span className="text-xs font-medium text-amber-600 block mb-1">In Follow-Up</span>
-          <span className="text-2xl font-semibold text-amber-600">{inProgressCount}</span>
+        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
+          <span className="text-xs font-medium text-amber-600">Follow-up</span>
+          <span className="text-lg font-semibold text-amber-600">{inProgressCount}</span>
         </div>
 
-        <div className="adm-surface rounded-xl p-4">
-          <span className="text-xs font-medium text-emerald-600 block mb-1">Booked</span>
-          <span className="text-2xl font-semibold text-emerald-600">{bookedCount}</span>
+        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
+          <span className="text-xs font-medium text-emerald-600">Booked</span>
+          <span className="text-lg font-semibold text-emerald-600">{bookedCount}</span>
         </div>
       </div>
 
-      {/* Search & Status Filter */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
-          />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by customer name, phone, car, or branch..."
-            className="adm-input w-full pl-10 pr-4 py-2 text-sm"
+      {/* Compact Search + Status Dropdown + Type Chips */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5 flex-1 max-w-2xl">
+          <div className="relative flex-1">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
+            />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search name, phone, car..."
+              className="adm-input w-full pl-9 pr-3 py-1.5 text-sm"
+            />
+          </div>
+
+          <AdminSelect
+            value={selectedStatus}
+            onChange={setSelectedStatus}
+            options={STATUS_FILTER_OPTIONS}
+            className="sm:w-44 py-1.5"
           />
         </div>
 
-        <select
-          value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
-          className="adm-input px-3.5 py-2 text-sm sm:w-44 cursor-pointer"
-        >
-          <option value="ALL">All statuses</option>
-          <option value="NEW">New</option>
-          <option value="CONTACTED">Contacted</option>
-          <option value="TEST_DRIVE_SCHEDULED">Drive Set</option>
-          <option value="BOOKED">Booked</option>
-          <option value="LOST">Closed</option>
-        </select>
-      </div>
-
-      {/* Inquiry Type Filter Pills */}
-      <div className="flex flex-wrap gap-2">
-        {LEAD_TYPES.map((t) => {
-          const isSelected = selectedType === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setSelectedType(t.key)}
-              className={`rounded-full px-3.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
-                isSelected
-                  ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
-                  : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
-              }`}
-            >
-              {t.label}
-            </button>
-          );
-        })}
+        <div className="flex flex-wrap gap-1.5">
+          {LEAD_TYPES.map((t) => {
+            const isSelected = selectedType === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setSelectedType(t.key)}
+                className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
+                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Leads Table */}
@@ -257,18 +255,17 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--adm-border)] text-xs font-medium text-[var(--adm-fg-subtle)] bg-[var(--adm-surface-muted)]">
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Phone</th>
-                <th className="py-3 px-4">Model</th>
-                <th className="py-3 px-4">Request</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-2.5 px-4">Date</th>
+                <th className="py-2.5 px-4">Customer</th>
+                <th className="py-2.5 px-4">Phone</th>
+                <th className="py-2.5 px-4">Model</th>
+                <th className="py-2.5 px-4">Type</th>
+                <th className="py-2.5 px-4">Status</th>
+                <th className="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--adm-border)]">
               {filteredLeads.map((lead) => {
-                const statusInfo = STATUS_CONFIG[lead.status] || STATUS_CONFIG.NEW;
                 const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
                 const waUrl = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(
                   `Hello ${lead.name}, thank you for contacting Nippon Toyota regarding the ${lead.targetCar || 'Toyota range'}. How can we assist you today?`
@@ -276,7 +273,7 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
 
                 return (
                   <tr key={lead.id} className="hover:bg-[var(--adm-hover)] transition-colors">
-                    <td suppressHydrationWarning className="py-3.5 px-4 text-xs text-[var(--adm-fg-subtle)] whitespace-nowrap">
+                    <td suppressHydrationWarning className="py-2.5 px-4 text-xs text-[var(--adm-fg-subtle)] whitespace-nowrap">
                       <div className="font-medium text-[var(--adm-fg-muted)]">
                         {new Date(lead.createdAt).toLocaleDateString()}
                       </div>
@@ -285,31 +282,31 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="py-2.5 px-4">
                       <div className="font-medium text-[var(--adm-fg)]">{lead.name}</div>
                       {lead.location && (
                         <div className="text-xs text-[var(--adm-fg-subtle)]">{lead.location}</div>
                       )}
                       {lead.notes && (
-                        <div className="text-xs text-[var(--adm-fg-muted)] italic truncate max-w-xs mt-0.5">
+                        <div className="text-xs text-[var(--adm-fg-muted)] italic truncate max-w-xs">
                           &ldquo;{lead.notes}&rdquo;
                         </div>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="py-2.5 px-4 whitespace-nowrap">
                       <a
                         href={`tel:${lead.phone}`}
                         className="text-sm text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center gap-1.5"
                       >
-                        <Phone size={13} className="text-[var(--adm-fg-subtle)]" />
+                        <Phone size={12} className="text-[var(--adm-fg-subtle)]" />
                         <span>{lead.phone}</span>
                       </a>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="py-2.5 px-4">
                       <div className="font-medium text-[var(--adm-fg)]">
-                        {lead.targetCar || 'General Inquiry'}
+                        {lead.targetCar || 'General'}
                       </div>
                       {lead.currentCar && (
                         <div className="text-xs text-[var(--adm-fg-subtle)]">
@@ -318,34 +315,29 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-xs text-[var(--adm-fg-muted)] capitalize whitespace-nowrap">
+                    <td className="py-2.5 px-4 text-xs text-[var(--adm-fg-muted)] capitalize whitespace-nowrap">
                       {lead.leadType.toLowerCase().replace('_', ' ')}
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <select
+                    <td className="py-2.5 px-4">
+                      <AdminSelect
+                        variant="pill"
                         value={lead.status}
-                        onChange={(e) => handleStatusChange(lead.id, e.target.value as LeadStatus)}
-                        className={`rounded-full px-2.5 py-1 text-xs font-medium border outline-none cursor-pointer adm-badge-${statusInfo.tone === 'neutral' ? 'neutral' : statusInfo.tone}`}
-                      >
-                        <option value="NEW">New</option>
-                        <option value="CONTACTED">Contacted</option>
-                        <option value="TEST_DRIVE_SCHEDULED">Drive Set</option>
-                        <option value="BOOKED">Booked</option>
-                        <option value="LOST">Closed</option>
-                      </select>
+                        onChange={(val) => handleStatusChange(lead.id, val as LeadStatus)}
+                        options={LEAD_STATUS_OPTIONS}
+                      />
                     </td>
 
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-2.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <a
                           href={waUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium adm-badge-success border hover:opacity-90 transition-opacity"
-                          title="Open WhatsApp Chat"
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium adm-badge-success border hover:opacity-90 transition-opacity"
+                          title="Open WhatsApp"
                         >
-                          <MessageSquare size={13} />
+                          <MessageSquare size={12} />
                           <span>WhatsApp</span>
                         </a>
 
@@ -356,7 +348,7 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                             setNotesText(lead.notes || '');
                           }}
                           className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
-                          title="Edit notes"
+                          title="Notes"
                         >
                           <Edit2 size={14} />
                         </button>
@@ -365,7 +357,7 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                           type="button"
                           onClick={() => handleDeleteLead(lead.id, lead.name)}
                           className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
-                          title="Delete lead"
+                          title="Delete"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -379,10 +371,8 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
         </div>
 
         {filteredLeads.length === 0 && (
-          <div className="text-center py-12 px-4">
-            <p className="text-sm text-[var(--adm-fg-muted)] mb-3">
-              No leads match your filters.
-            </p>
+          <div className="text-center py-10 px-4">
+            <p className="text-sm text-[var(--adm-fg-muted)] mb-2.5">No matching leads.</p>
             <AdminButton
               variant="secondary"
               onClick={() => {
@@ -399,25 +389,24 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
 
       {editingNotesLead && (
         <AdminModal
-          title={`Notes for ${editingNotesLead.name}`}
-          subtitle="Record test drive schedule, follow-up reminders, or trade-in notes."
+          title={`Notes · ${editingNotesLead.name}`}
           onClose={() => setEditingNotesLead(null)}
         >
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4">
             <textarea
               rows={4}
               value={notesText}
               onChange={(e) => setNotesText(e.target.value)}
-              placeholder="e.g. Requested doorstep test drive Saturday 11 AM in Kakkanad."
+              placeholder="Add follow-up or test drive notes..."
               className="adm-input w-full p-3 text-sm"
               autoFocus
             />
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2">
               <AdminButton variant="secondary" onClick={() => setEditingNotesLead(null)}>
                 Cancel
               </AdminButton>
-              <AdminButton onClick={handleSaveNotes}>Save Notes</AdminButton>
+              <AdminButton onClick={handleSaveNotes}>Save</AdminButton>
             </div>
           </div>
         </AdminModal>

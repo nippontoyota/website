@@ -12,7 +12,7 @@ import {
 import Image from 'next/image';
 import { VehicleModel, CarColor, CarVariant, CarSpec, VehicleStatus } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
-import { AdminButton, AdminModal } from './AdminUI';
+import { AdminButton, AdminModal, AdminSelect } from './AdminUI';
 
 interface VehicleEditorModalProps {
   vehicle: VehicleModel | null;
@@ -333,8 +333,7 @@ export default function VehicleEditorModal({
 
   return (
     <AdminModal
-      title={isNew ? 'Add New Vehicle' : `Edit ${vehicle?.name || name}`}
-      subtitle="Changes update the live website showroom catalog immediately after saving."
+      title={isNew ? 'Add Vehicle' : `Edit ${vehicle?.name || name}`}
       onClose={onClose}
       maxWidth="max-w-3xl"
     >
@@ -446,17 +445,15 @@ export default function VehicleEditorModal({
                 <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
                   Availability Status
                 </label>
-                <select
+                <AdminSelect
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as VehicleStatus)}
-                  className="adm-input w-full px-3.5 py-2 text-sm"
-                >
-                  {STATUS_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setStatus(val as VehicleStatus)}
+                  options={STATUS_OPTIONS.map((opt) => ({
+                    value: opt.value,
+                    label: opt.label,
+                  }))}
+                  className="w-full"
+                />
               </div>
 
               <div>

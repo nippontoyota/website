@@ -15,18 +15,18 @@ import {
 import { VehicleModel, VehicleStatus } from '@/lib/types/admin';
 import VehicleEditorModal from './VehicleEditorModal';
 import { toast } from '@/lib/toast';
-import { AdminBadge, AdminButton, AdminPageHeader } from './AdminUI';
+import { AdminBadge, AdminButton, AdminPageHeader, AdminSelect } from './AdminUI';
 
 interface VehicleListProps {
   initialVehicles: VehicleModel[];
 }
 
 const CATEGORIES = ['All', 'SUV', 'Hybrid', 'MPV', 'Sedan', '4x4', 'EV'];
-const STATUSES = [
-  { key: 'ALL', label: 'All statuses' },
-  { key: 'AVAILABLE', label: 'Available' },
-  { key: 'UPCOMING', label: 'Upcoming' },
-  { key: 'BOOKINGS_OPEN', label: 'Bookings open' },
+const STATUS_OPTIONS = [
+  { value: 'ALL', label: 'All statuses' },
+  { value: 'AVAILABLE', label: 'Available', dotColor: '#10b981' },
+  { value: 'UPCOMING', label: 'Upcoming', dotColor: '#f59e0b' },
+  { value: 'BOOKINGS_OPEN', label: 'Bookings open', dotColor: '#0284c7' },
 ];
 
 export default function VehicleList({ initialVehicles }: VehicleListProps) {
@@ -130,87 +130,81 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
         title={`Vehicles (${vehicles.length})`}
-        description="Manage showroom models, display photos, color options, and trims."
         actions={
           <AdminButton onClick={handleAddNew}>
-            <Plus size={16} />
+            <Plus size={15} />
             <span>Add Vehicle</span>
           </AdminButton>
         }
       />
 
-      {/* Search & Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
-          />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search models (e.g. Hycross, Fortuner, Glanza)..."
-            className="adm-input w-full pl-10 pr-4 py-2 text-sm"
+      {/* Compact Search + Status + Category Filter Row */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5 flex-1 max-w-2xl">
+          <div className="relative flex-1">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
+            />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search models..."
+              className="adm-input w-full pl-9 pr-3 py-1.5 text-sm"
+            />
+          </div>
+
+          <AdminSelect
+            value={selectedStatus}
+            onChange={setSelectedStatus}
+            options={STATUS_OPTIONS}
+            className="sm:w-44 py-1.5"
           />
         </div>
 
-        <select
-          value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
-          className="adm-input px-3.5 py-2 text-sm sm:w-44 cursor-pointer"
-        >
-          {STATUSES.map((s) => (
-            <option key={s.key} value={s.key}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap gap-1.5">
+          {CATEGORIES.map((cat) => {
+            const isSelected = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
+                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => {
-          const isSelected = selectedCategory === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-3.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
-                isSelected
-                  ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
-                  : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
-              }`}
-            >
-              {cat}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Vehicle Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Dense 4-Column Vehicle Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
         {filteredVehicles.map((v) => (
           <div
             key={v.id}
-            className="adm-surface rounded-xl p-5 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors group"
+            className="adm-surface rounded-xl p-4 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors group"
           >
             <div>
-              {/* Top Status Row */}
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-xs font-medium text-[var(--adm-fg-subtle)] uppercase">
-                  {v.category.slice(0, 3).join(' · ')}
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-[11px] font-medium text-[var(--adm-fg-subtle)] uppercase truncate">
+                  {v.category.slice(0, 2).join(' · ')}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => handleToggleStatus(v)}
-                  title="Click to switch availability"
-                  className="cursor-pointer"
+                  title="Switch availability"
+                  className="cursor-pointer shrink-0"
                 >
                   <AdminBadge tone={statusTone(v.status)}>
                     {statusLabel(v.status)}
@@ -218,41 +212,35 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
                 </button>
               </div>
 
-              {/* Car Preview */}
-              <div className="adm-surface-muted w-full h-36 rounded-lg relative mb-4 flex items-center justify-center overflow-hidden">
+              <div className="adm-surface-muted w-full h-28 rounded-lg relative mb-3 flex items-center justify-center overflow-hidden">
                 {v.image ? (
                   <Image
                     key={`${v.id}-${v.image}`}
                     src={v.image}
                     alt={v.name}
                     fill
-                    className="object-contain p-3 group-hover:scale-[1.03] transition-transform duration-300"
+                    className="object-contain p-2.5 group-hover:scale-[1.03] transition-transform duration-300"
                     unoptimized
                   />
                 ) : (
-                  <span className="text-xs text-[var(--adm-fg-subtle)]">No image uploaded</span>
+                  <span className="text-xs text-[var(--adm-fg-subtle)]">No photo</span>
                 )}
               </div>
 
-              {/* Title & Tagline */}
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="text-base font-semibold text-[var(--adm-fg)] truncate">
+              <div className="flex items-center gap-1.5 mb-2.5">
+                <h3 className="text-sm font-semibold text-[var(--adm-fg)] truncate">
                   {v.name}
                 </h3>
                 {v.badge && (
-                  <span className="rounded-md px-1.5 py-0.5 text-[10px] font-medium adm-badge-danger border shrink-0">
+                  <span className="rounded px-1.5 py-0.5 text-[10px] font-medium adm-badge-danger border shrink-0">
                     {v.badge}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[var(--adm-fg-muted)] line-clamp-2 mb-4 min-h-[2rem]">
-                {v.tagline || v.fullName}
-              </p>
 
-              {/* Pricing Summary */}
-              <div className="space-y-1.5 py-3 border-y border-[var(--adm-border)] text-xs">
+              <div className="space-y-1 py-2 border-y border-[var(--adm-border)] text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-[var(--adm-fg-subtle)]">Starting Ex-Showroom</span>
+                  <span className="text-[var(--adm-fg-subtle)]">Ex-Showroom</span>
                   <span className="font-semibold text-[var(--adm-fg)]">{v.basePrice}</span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -261,39 +249,37 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
                 </div>
               </div>
 
-              {/* Quick Meta */}
-              <div className="flex items-center gap-4 pt-3 text-xs text-[var(--adm-fg-subtle)]">
+              <div className="flex items-center gap-3 pt-2.5 text-[11px] text-[var(--adm-fg-subtle)]">
                 <span className="inline-flex items-center gap-1">
-                  <Layers size={13} />
+                  <Layers size={12} />
                   {v.variants.length} trims
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Palette size={13} />
+                  <Palette size={12} />
                   {v.colors.length} colors
                 </span>
                 {v.brochureUrl && (
                   <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
-                    <FileText size={13} />
+                    <FileText size={12} />
                     PDF
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Card Actions */}
-            <div className="pt-4 mt-4 border-t border-[var(--adm-border)] flex items-center justify-between">
+            <div className="pt-3 mt-3 border-t border-[var(--adm-border)] flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => handleDelete(v)}
-                className="p-2 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                 title="Remove model"
               >
-                <Trash2 size={16} />
+                <Trash2 size={15} />
               </button>
 
-              <AdminButton variant="secondary" className="py-1.5 px-3 text-xs" onClick={() => handleEdit(v)}>
-                <Edit3 size={13} />
-                <span>Edit Model</span>
+              <AdminButton variant="secondary" className="py-1 px-2.5 text-xs" onClick={() => handleEdit(v)}>
+                <Edit3 size={12} />
+                <span>Edit</span>
               </AdminButton>
             </div>
           </div>

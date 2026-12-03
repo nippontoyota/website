@@ -136,34 +136,33 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
         title="Brochures"
-        description="Upload or link official PDF brochures for each Toyota model."
         actions={
-          <AdminBadge tone="success">
-            {linkedCount} of {vehicles.length} models linked
-          </AdminBadge>
+          <div className="flex items-center gap-2.5">
+            <div className="relative w-48 sm:w-64">
+              <Search
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
+              />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search model..."
+                className="adm-input w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm"
+              />
+            </div>
+            <AdminBadge tone="success">
+              {linkedCount}/{vehicles.length} linked
+            </AdminBadge>
+          </div>
         }
       />
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search
-          size={16}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
-        />
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search model (e.g. Fortuner, Hycross)..."
-          className="adm-input w-full pl-10 pr-4 py-2 text-sm"
-        />
-      </div>
-
-      {/* Brochures Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Compact 4-Column Brochures Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
         {filtered.map((v) => {
           const isLinked = Boolean(v.brochureUrl);
           const isUploading = uploadingId === v.id;
@@ -173,40 +172,40 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
           return (
             <div
               key={v.id}
-              className="adm-surface rounded-xl p-5 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
+              className="adm-surface rounded-xl p-4 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-xs font-medium text-[var(--adm-fg-subtle)] uppercase">
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <span className="text-[11px] font-medium text-[var(--adm-fg-subtle)] uppercase truncate">
                     {v.category.slice(0, 2).join(' · ')}
                   </span>
                   <AdminBadge tone={isLinked ? 'success' : 'warning'}>
                     {isLinked ? <CheckCircle2 size={11} /> : <AlertCircle size={11} />}
-                    <span>{isLinked ? 'PDF Ready' : 'Missing PDF'}</span>
+                    <span>{isLinked ? 'Ready' : 'No PDF'}</span>
                   </AdminBadge>
                 </div>
 
-                <div className="adm-surface-muted w-full h-28 rounded-lg relative mb-3 flex items-center justify-center overflow-hidden">
+                <div className="adm-surface-muted w-full h-24 rounded-lg relative mb-2.5 flex items-center justify-center overflow-hidden">
                   {v.image ? (
-                    <Image src={v.image} alt={v.name} fill className="object-contain p-2.5" unoptimized />
+                    <Image src={v.image} alt={v.name} fill className="object-contain p-2" unoptimized />
                   ) : (
                     <span className="text-xs text-[var(--adm-fg-subtle)]">No image</span>
                   )}
                 </div>
 
-                <h3 className="text-base font-semibold text-[var(--adm-fg)] mb-2">{v.name}</h3>
+                <h3 className="text-sm font-semibold text-[var(--adm-fg)] mb-2 truncate">{v.name}</h3>
 
                 {isEditing ? (
-                  <div className="space-y-2 mb-3">
+                  <div className="space-y-2 mb-2.5">
                     <input
                       type="text"
                       value={urlInputValue}
                       onChange={(e) => setUrlInputValue(e.target.value)}
-                      placeholder="/brochures/model.pdf or https://..."
-                      className="adm-input w-full px-3 py-1.5 text-xs font-mono"
+                      placeholder="/brochures/model.pdf"
+                      className="adm-input w-full px-2.5 py-1.5 text-xs font-mono"
                     />
-                    <div className="flex items-center gap-2">
-                      <AdminButton className="py-1 px-3 text-xs" onClick={() => handleSaveUrl(v.id)}>
+                    <div className="flex items-center gap-1.5">
+                      <AdminButton className="py-1 px-2.5 text-xs" onClick={() => handleSaveUrl(v.id)}>
                         Save
                       </AdminButton>
                       <AdminButton
@@ -219,8 +218,8 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                     </div>
                   </div>
                 ) : (
-                  <div className="adm-surface-muted rounded-lg mb-3 py-2 px-3 text-xs font-mono text-[var(--adm-fg-muted)] flex items-center justify-between gap-2">
-                    <span className="truncate">{v.brochureUrl || 'No brochure linked'}</span>
+                  <div className="adm-surface-muted rounded-lg mb-2.5 py-1.5 px-2.5 text-[11px] font-mono text-[var(--adm-fg-muted)] flex items-center justify-between gap-2">
+                    <span className="truncate">{v.brochureUrl || 'Not linked'}</span>
                     {v.brochureUrl && (
                       <button
                         type="button"
@@ -228,17 +227,17 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                         className="text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] shrink-0 cursor-pointer"
                         title="Copy link"
                       >
-                        {isCopied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                        {isCopied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
                       </button>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[var(--adm-border)] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] px-3 py-1.5 text-xs font-medium text-[var(--adm-fg)] cursor-pointer transition-colors">
-                    <Upload size={13} />
+              <div className="pt-2.5 border-t border-[var(--adm-border)] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] px-2.5 py-1 text-xs font-medium text-[var(--adm-fg)] cursor-pointer transition-colors">
+                    <Upload size={12} />
                     <span>{isUploading ? 'Uploading...' : 'Upload PDF'}</span>
                     <input
                       type="file"
@@ -261,7 +260,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                     className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
                     title="Paste URL"
                   >
-                    <LinkIcon size={14} />
+                    <LinkIcon size={13} />
                   </button>
                 </div>
 
@@ -274,7 +273,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                       className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]"
                       title="Open PDF"
                     >
-                      <ExternalLink size={14} />
+                      <ExternalLink size={13} />
                     </a>
                     <button
                       type="button"
@@ -282,7 +281,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                       className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
                       title="Unlink PDF"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 )}

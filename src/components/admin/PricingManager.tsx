@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { VehicleModel, RegionalRTOConfig } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
-import { AdminButton, AdminPageHeader } from './AdminUI';
+import { AdminButton, AdminPageHeader, AdminSelect } from './AdminUI';
 
 interface PricingManagerProps {
   initialVehicles: VehicleModel[];
@@ -137,17 +137,16 @@ export default function PricingManager({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
         title="Pricing & Road Tax"
-        description="Update showroom price ranges, Kerala MVD road tax slabs, and test on-road EMI quotes."
         actions={
           activeTab !== 'calculator' && (
             <AdminButton
               onClick={activeTab === 'matrix' ? handleSaveVehicles : handleSaveRtoConfig}
               disabled={saving}
             >
-              <Save size={15} />
+              <Save size={14} />
               <span>{saving ? 'Saving...' : activeTab === 'matrix' ? 'Save Prices' : 'Save Tax Rules'}</span>
             </AdminButton>
           )
@@ -452,81 +451,78 @@ export default function PricingManager({
       {/* TAB 3: ON-ROAD CALCULATOR */}
       {activeTab === 'calculator' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 adm-surface rounded-xl p-6 space-y-4">
-            <h2 className="text-base font-semibold text-[var(--adm-fg)]">Inputs</h2>
+          <div className="lg:col-span-5 adm-surface rounded-xl p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-[var(--adm-fg)]">Calculator Inputs</h2>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                 Model
               </label>
-              <select
+              <AdminSelect
                 value={calcVehicleId}
-                onChange={(e) => {
-                  setCalcVehicleId(e.target.value);
-                  const found = vehicles.find((v) => v.id === e.target.value);
+                onChange={(val) => {
+                  setCalcVehicleId(val);
+                  const found = vehicles.find((v) => v.id === val);
                   if (found) {
                     const priceNum = parseFloat(found.basePrice.replace(/[^0-9.]/g, '')) || 18.92;
                     setCalcExShowroomLakhs(priceNum);
                   }
                 }}
-                className="adm-input w-full px-3.5 py-2 text-sm"
-              >
-                {vehicles.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} ({v.basePrice})
-                  </option>
-                ))}
-              </select>
+                options={vehicles.map((v) => ({
+                  value: v.id,
+                  label: `${v.name} (${v.basePrice})`,
+                }))}
+                className="w-full"
+              />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
-                Ex-Showroom Price (Lakhs ₹)
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
+                Ex-Showroom (Lakhs ₹)
               </label>
               <input
                 type="number"
                 step="0.01"
                 value={calcExShowroomLakhs}
                 onChange={(e) => setCalcExShowroomLakhs(parseFloat(e.target.value) || 0)}
-                className="adm-input w-full px-3.5 py-2 text-sm"
+                className="adm-input w-full px-3 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                 District RTO
               </label>
-              <select
+              <AdminSelect
                 value={calcDistrict}
-                onChange={(e) => setCalcDistrict(e.target.value)}
-                className="adm-input w-full px-3.5 py-2 text-sm"
-              >
-                {rtoConfig.districts.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name} ({d.code})
-                  </option>
-                ))}
-              </select>
+                onChange={setCalcDistrict}
+                options={rtoConfig.districts.map((d) => ({
+                  value: d.id,
+                  label: `${d.name} (${d.code})`,
+                }))}
+                className="w-full"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
-                  Loan Tenure
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
+                  Tenure
                 </label>
-                <select
-                  value={calcTenureYears}
-                  onChange={(e) => setCalcTenureYears(parseInt(e.target.value) || 7)}
-                  className="adm-input w-full px-3 py-2 text-sm"
-                >
-                  <option value={3}>3 Years</option>
-                  <option value={5}>5 Years</option>
-                  <option value={7}>7 Years</option>
-                </select>
+                <AdminSelect
+                  value={String(calcTenureYears)}
+                  onChange={(val) => setCalcTenureYears(parseInt(val, 10) || 7)}
+                  options={[
+                    { value: '3', label: '3 Years' },
+                    { value: '5', label: '5 Years' },
+                    { value: '7', label: '7 Years' },
+                  ]}
+                  className="w-full"
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                   Interest (%)
                 </label>
                 <input
@@ -539,13 +535,13 @@ export default function PricingManager({
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <AdminButton
                 variant="secondary"
                 className="w-full"
                 onClick={() => applyCalculatedRange(calcVehicleId)}
               >
-                Use as Kochi On-Road Estimate
+                Apply to Kochi On-Road
               </AdminButton>
             </div>
           </div>

@@ -42,22 +42,22 @@ body {
   scrollbar-width: none;
 }
 
-/* Clean Design Tokens for Nippon Team Portal (Light Default + Dark Toggle) */
+/* Clean Design Tokens for Nippon Team Portal (Vibrant Light Default + Dark Toggle) */
 [data-admin-theme="light"] {
   color-scheme: light;
-  --adm-bg: #f8fafc;
+  --adm-bg: #f4f5f7;
   --adm-surface: #ffffff;
-  --adm-surface-muted: #f1f5f9;
-  --adm-border: #e2e8f0;
-  --adm-border-strong: #cbd5e1;
+  --adm-surface-muted: #f8fafc;
+  --adm-border: #e5e7eb;
+  --adm-border-strong: #d1d5db;
   --adm-fg: #0f172a;
   --adm-fg-muted: #475569;
   --adm-fg-subtle: #64748b;
   --adm-input: #ffffff;
   --adm-hover: #f8fafc;
-  --adm-nav-active-bg: #fef2f2;
+  --adm-nav-active-bg: #fff1f2;
   --adm-nav-active-fg: #dc2626;
-  --adm-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --adm-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
   --adm-modal-backdrop: rgba(15, 23, 42, 0.45);
 }
 

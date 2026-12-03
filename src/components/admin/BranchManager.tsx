@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { BranchLocation } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
-import { AdminBadge, AdminButton, AdminModal, AdminPageHeader } from './AdminUI';
+import { AdminBadge, AdminButton, AdminModal, AdminPageHeader, AdminSelect } from './AdminUI';
 
 interface BranchManagerProps {
   initialBranches: BranchLocation[];
@@ -150,35 +150,34 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
         title={`Branches (${branches.length})`}
-        description="Manage dealership addresses, helplines, WhatsApp desks, and map links."
         actions={
           <AdminButton onClick={openAddModal}>
-            <Plus size={16} />
+            <Plus size={15} />
             <span>Add Branch</span>
           </AdminButton>
         }
       />
 
-      {/* Search & City Filters */}
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
+      {/* Compact Search & City Filters */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
           <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
+            size={15}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
           />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search branches by city or street..."
-            className="adm-input w-full pl-10 pr-4 py-2 text-sm"
+            placeholder="Search branch or city..."
+            className="adm-input w-full pl-9 pr-3 py-1.5 text-sm"
           />
         </div>
 
-        <div className="flex flex-wrap gap-2 items-center">
+        <div className="flex flex-wrap gap-1.5 items-center">
           {CITIES.map((c) => {
             const isSelected = selectedCity === c;
             return (
@@ -186,7 +185,7 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
                 key={c}
                 type="button"
                 onClick={() => setSelectedCity(c)}
-                className={`rounded-full px-3.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                   isSelected
                     ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
                     : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
@@ -200,33 +199,33 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
       </div>
 
       {/* Branches Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {filtered.map((b) => (
           <div
             key={b.id}
-            className="adm-surface rounded-xl p-5 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
+            className="adm-surface rounded-xl p-4 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
           >
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
                 <AdminBadge tone="neutral">{typeLabel(b.type)}</AdminBadge>
                 {b.isMainBranch && <AdminBadge tone="danger">HQ</AdminBadge>}
               </div>
 
-              <h3 className="text-base font-semibold text-[var(--adm-fg)] mb-1.5">
+              <h3 className="text-sm font-semibold text-[var(--adm-fg)] mb-1">
                 {b.name}
               </h3>
-              <p className="text-xs text-[var(--adm-fg-muted)] leading-relaxed mb-4">
+              <p className="text-xs text-[var(--adm-fg-muted)] leading-relaxed mb-3 line-clamp-2">
                 {b.address}
               </p>
 
-              <div className="space-y-2 py-3 border-y border-[var(--adm-border)] text-xs">
+              <div className="space-y-1.5 py-2.5 border-y border-[var(--adm-border)] text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[var(--adm-fg-subtle)]">Phone</span>
                   <a
                     href={`tel:${b.phone}`}
                     className="font-medium text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center gap-1"
                   >
-                    <Phone size={12} />
+                    <Phone size={11} />
                     <span>{b.phone}</span>
                   </a>
                 </div>
@@ -240,24 +239,24 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
                       rel="noopener noreferrer"
                       className="font-medium text-emerald-600 hover:underline inline-flex items-center gap-1"
                     >
-                      <MessageSquare size={12} />
+                      <MessageSquare size={11} />
                       <span>{b.whatsapp}</span>
                     </a>
                   </div>
                 )}
 
-                <div className="text-[var(--adm-fg-subtle)] pt-1">{b.timing}</div>
+                <div className="text-[11px] text-[var(--adm-fg-subtle)] truncate">{b.timing}</div>
               </div>
             </div>
 
-            <div className="pt-4 flex items-center justify-between text-xs">
+            <div className="pt-3 flex items-center justify-between text-xs">
               <a
                 href={b.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] inline-flex items-center gap-1 font-medium"
               >
-                <MapPin size={13} className="text-[#eb0a1e]" />
+                <MapPin size={12} className="text-[#eb0a1e]" />
                 <span>Map</span>
                 <ExternalLink size={11} />
               </a>
@@ -284,7 +283,6 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
       {isModalOpen && (
         <AdminModal
           title={editingBranch ? `Edit ${editingBranch.name}` : 'Add Branch'}
-          subtitle="Updates apply directly to dealership listings."
           onClose={() => setIsModalOpen(false)}
         >
           <form onSubmit={handleSave} className="p-6 space-y-4">
@@ -307,15 +305,16 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
                 <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
                   Facility Type
                 </label>
-                <select
+                <AdminSelect
                   value={type}
-                  onChange={(e) => setType(e.target.value as '3S_FACILITY' | 'SHOWROOM' | 'SERVICE')}
-                  className="adm-input w-full px-3 py-2 text-sm"
-                >
-                  <option value="3S_FACILITY">3S Facility (Sales + Service)</option>
-                  <option value="SHOWROOM">Showroom Only</option>
-                  <option value="SERVICE">Service Center Only</option>
-                </select>
+                  onChange={(val) => setType(val as '3S_FACILITY' | 'SHOWROOM' | 'SERVICE')}
+                  options={[
+                    { value: '3S_FACILITY', label: '3S Facility (Sales + Service)' },
+                    { value: 'SHOWROOM', label: 'Showroom Only' },
+                    { value: 'SERVICE', label: 'Service Center Only' },
+                  ]}
+                  className="w-full"
+                />
               </div>
 
               <div>

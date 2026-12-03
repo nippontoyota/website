@@ -26,31 +26,18 @@ interface AdminShellProps {
   children: React.ReactNode;
 }
 
-const NAV_GROUPS = [
-  {
-    label: 'Daily Operations',
-    items: [
-      { href: '/team-portal', label: 'Overview', icon: LayoutDashboard },
-      { href: '/team-portal/leads', label: 'Customer Leads', icon: Inbox },
-    ],
-  },
-  {
-    label: 'Showroom & Pricing',
-    items: [
-      { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car },
-      { href: '/team-portal/pricing', label: 'Pricing & RTO', icon: IndianRupee },
-      { href: '/team-portal/brochures', label: 'Brochures', icon: BookOpen },
-    ],
-  },
-  {
-    label: 'Website & Outlets',
-    items: [
-      { href: '/team-portal/campaigns', label: 'Hero & Banners', icon: Megaphone },
-      { href: '/team-portal/branches', label: 'Branches', icon: MapPin },
-      { href: '/team-portal/socials', label: 'Social Links', icon: Share2 },
-    ],
-  },
+const NAV_ITEMS = [
+  { href: '/team-portal', label: 'Overview', icon: LayoutDashboard, group: 0 },
+  { href: '/team-portal/leads', label: 'Customer Leads', icon: Inbox, group: 0 },
+  { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car, group: 1 },
+  { href: '/team-portal/pricing', label: 'Pricing & RTO', icon: IndianRupee, group: 1 },
+  { href: '/team-portal/brochures', label: 'Brochures', icon: BookOpen, group: 1 },
+  { href: '/team-portal/campaigns', label: 'Hero & Banners', icon: Megaphone, group: 2 },
+  { href: '/team-portal/branches', label: 'Branches', icon: MapPin, group: 2 },
+  { href: '/team-portal/socials', label: 'Social Links', icon: Share2, group: 2 },
 ];
+
+const THEME_KEY = 'nippon_admin_theme_v2';
 
 function subscribeTheme(callback: () => void) {
   window.addEventListener('storage', callback);
@@ -63,7 +50,7 @@ function subscribeTheme(callback: () => void) {
 
 function getThemeSnapshot(): 'dark' | 'light' {
   try {
-    const saved = localStorage.getItem('nippon_admin_theme');
+    const saved = localStorage.getItem(THEME_KEY);
     return saved === 'dark' ? 'dark' : 'light';
   } catch {
     return 'light';
@@ -89,7 +76,7 @@ export default function AdminShell({ children }: AdminShellProps) {
   const toggleTheme = useCallback(() => {
     const next = theme === 'light' ? 'dark' : 'light';
     try {
-      localStorage.setItem('nippon_admin_theme', next);
+      localStorage.setItem(THEME_KEY, next);
       window.dispatchEvent(new Event('nippon-theme-change'));
     } catch {
       // storage unavailable
@@ -110,56 +97,50 @@ export default function AdminShell({ children }: AdminShellProps) {
 
   const renderNav = (groupPrefix: string, onNavigate?: () => void) => (
     <LayoutGroup id={groupPrefix}>
-      <nav className="space-y-5">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
-            <div className="px-3 mb-1.5 text-[11px] font-medium text-[var(--adm-fg-subtle)]">
-              {group.label}
-            </div>
-            <div className="space-y-0.5">
-              {group.items.map((item) => {
-                const { icon: Icon, href, label } = item;
-                const isActive =
-                  effectivePathname === href ||
-                  effectivePathname === href.replace('/team-portal', '/admin');
+      <nav className="space-y-0.5">
+        {NAV_ITEMS.map((item, idx) => {
+          const { icon: Icon, href, label, group } = item;
+          const prevGroup = idx > 0 ? NAV_ITEMS[idx - 1].group : group;
+          const needsDivider = idx > 0 && group !== prevGroup;
+          const isActive =
+            effectivePathname === href ||
+            effectivePathname === href.replace('/team-portal', '/admin');
 
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    prefetch={true}
-                    onClick={() => {
-                      if (effectivePathname !== href) {
-                        setPendingNav({ href, fromPathname: pathname });
-                      }
-                      onNavigate?.();
-                    }}
-                    className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-100 ${
-                      isActive
-                        ? 'font-semibold text-[var(--adm-nav-active-fg)]'
-                        : 'font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId={`${groupPrefix}-active`}
-                        className="absolute inset-0 rounded-lg pointer-events-none"
-                        style={{ backgroundColor: 'var(--adm-nav-active-bg)' }}
-                        transition={{ type: 'spring', stiffness: 750, damping: 46, mass: 0.3 }}
-                      />
-                    )}
-                    <Icon
-                      size={17}
-                      strokeWidth={isActive ? 2 : 1.75}
-                      className="relative z-10 shrink-0"
-                    />
-                    <span className="relative z-10">{label}</span>
-                  </Link>
-                );
-              })}
+          return (
+            <div key={href} className={needsDivider ? 'pt-2.5 mt-2.5 border-t border-[var(--adm-border)]' : ''}>
+              <Link
+                href={href}
+                prefetch={true}
+                onClick={() => {
+                  if (effectivePathname !== href) {
+                    setPendingNav({ href, fromPathname: pathname });
+                  }
+                  onNavigate?.();
+                }}
+                className={`relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors duration-100 ${
+                  isActive
+                    ? 'font-semibold text-[var(--adm-nav-active-fg)]'
+                    : 'font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]'
+                }`}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId={`${groupPrefix}-active`}
+                    className="absolute inset-0 rounded-lg pointer-events-none"
+                    style={{ backgroundColor: 'var(--adm-nav-active-bg)' }}
+                    transition={{ type: 'spring', stiffness: 750, damping: 46, mass: 0.3 }}
+                  />
+                )}
+                <Icon
+                  size={16}
+                  strokeWidth={isActive ? 2.1 : 1.75}
+                  className="relative z-10 shrink-0"
+                />
+                <span className="relative z-10">{label}</span>
+              </Link>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
     </LayoutGroup>
   );
@@ -172,7 +153,7 @@ export default function AdminShell({ children }: AdminShellProps) {
     >
       {/* Top Bar */}
       <header
-        className="h-14 border-b sticky top-0 z-40 px-4 sm:px-6 flex items-center justify-between backdrop-blur-md transition-colors"
+        className="h-13 border-b sticky top-0 z-40 px-4 sm:px-6 flex items-center justify-between"
         style={{
           backgroundColor: 'var(--adm-surface)',
           borderColor: 'var(--adm-border)',
@@ -185,16 +166,16 @@ export default function AdminShell({ children }: AdminShellProps) {
             className="md:hidden p-1.5 rounded-lg text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
             aria-label="Toggle Navigation"
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
 
-          <Link href="/team-portal" className="flex items-center gap-2.5">
+          <Link href="/team-portal" className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#eb0a1e]" />
             <span className="text-sm font-semibold tracking-tight text-[var(--adm-fg)]">
               Nippon Toyota
             </span>
-            <span className="hidden sm:inline text-xs text-[var(--adm-fg-subtle)] font-normal">
-              Team Portal
+            <span className="hidden sm:inline rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-[var(--adm-surface-muted)] text-[var(--adm-fg-subtle)]">
+              Team
             </span>
           </Link>
         </div>
@@ -205,8 +186,8 @@ export default function AdminShell({ children }: AdminShellProps) {
             target="_blank"
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] text-xs font-medium text-[var(--adm-fg)] transition-colors"
           >
-            <span>View Website</span>
-            <ExternalLink size={13} className="text-[var(--adm-fg-subtle)]" />
+            <span>Live Site</span>
+            <ExternalLink size={12} className="text-[var(--adm-fg-subtle)]" />
           </Link>
 
           <button
@@ -223,7 +204,7 @@ export default function AdminShell({ children }: AdminShellProps) {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30 text-xs font-medium text-[var(--adm-fg-muted)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30 text-xs font-medium text-[var(--adm-fg-muted)] transition-colors cursor-pointer"
             title="Sign out"
           >
             <LogOut size={14} />
@@ -236,7 +217,7 @@ export default function AdminShell({ children }: AdminShellProps) {
       <div className="flex-1 flex overflow-hidden">
         {/* Desktop Sidebar */}
         <aside
-          className="w-60 border-r hidden md:flex flex-col shrink-0 p-4 overflow-y-auto"
+          className="w-56 border-r hidden md:flex flex-col shrink-0 p-3 overflow-y-auto"
           style={{
             backgroundColor: 'var(--adm-surface)',
             borderColor: 'var(--adm-border)',
@@ -252,14 +233,14 @@ export default function AdminShell({ children }: AdminShellProps) {
             style={{ backgroundColor: 'var(--adm-modal-backdrop)' }}
           >
             <div
-              className="w-72 max-w-[85vw] border-r p-5 flex flex-col justify-between h-full overflow-y-auto"
+              className="w-68 max-w-[82vw] border-r p-4 flex flex-col justify-between h-full overflow-y-auto"
               style={{
                 backgroundColor: 'var(--adm-surface)',
                 borderColor: 'var(--adm-border)',
               }}
             >
               <div>
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-[var(--adm-border)]">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--adm-border)]">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#eb0a1e]" />
                     <span className="text-sm font-semibold text-[var(--adm-fg)]">
@@ -278,22 +259,22 @@ export default function AdminShell({ children }: AdminShellProps) {
                 {renderNav('mobile-nav', () => setMobileOpen(false))}
               </div>
 
-              <div className="pt-4 border-t border-[var(--adm-border)] space-y-2">
+              <div className="pt-3 border-t border-[var(--adm-border)] space-y-2">
                 <Link
                   href="/"
                   target="_blank"
                   onClick={() => setMobileOpen(false)}
                   className="w-full py-2 px-3 rounded-lg border border-[var(--adm-border-strong)] text-xs font-medium text-[var(--adm-fg)] flex items-center justify-center gap-2 hover:bg-[var(--adm-hover)]"
                 >
-                  <span>View Live Website</span>
-                  <ExternalLink size={14} />
+                  <span>Live Site</span>
+                  <ExternalLink size={13} />
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
                   className="w-full py-2 px-3 rounded-lg border border-red-500/25 text-red-500 text-xs font-medium flex items-center justify-center gap-2 hover:bg-red-500/10"
                 >
-                  <LogOut size={14} />
+                  <LogOut size={13} />
                   <span>Sign out</span>
                 </button>
               </div>
@@ -302,8 +283,8 @@ export default function AdminShell({ children }: AdminShellProps) {
           </div>
         )}
 
-        {/* Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+        {/* Full-Width Optimized Content Area */}
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 max-w-[1440px] mx-auto w-full">
           {children}
         </main>
       </div>

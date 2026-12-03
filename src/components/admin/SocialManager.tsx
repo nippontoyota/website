@@ -170,13 +170,12 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
   const activeCount = socialLinks.filter((s) => s.enabled).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
-        title={`Social Links (${socialLinks.length})`}
-        description={`Manage social channels and links shown in the website footer (${activeCount} active).`}
+        title={`Social Links (${activeCount}/${socialLinks.length} live)`}
         actions={
           <AdminButton onClick={openAddModal}>
-            <Plus size={16} />
+            <Plus size={15} />
             <span>Add Channel</span>
           </AdminButton>
         }

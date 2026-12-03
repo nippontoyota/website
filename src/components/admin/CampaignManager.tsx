@@ -147,13 +147,12 @@ export default function CampaignManager({
       : handleSaveExitIntent;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <AdminPageHeader
         title="Hero & Banners"
-        description="Edit the 4 homepage hero cards, top announcement bar, and exit offer popup."
         actions={
           <AdminButton onClick={saveAction} disabled={saving}>
-            <Save size={15} />
+            <Save size={14} />
             <span>{saving ? 'Saving...' : 'Save Changes'}</span>
           </AdminButton>
         }

@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useLeadStore, LeadIntent } from '@/store/useLeadStore';
+import { SpotlightCard } from '@/components/ui/spotlight-card';
+import {
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 interface QuickAction {
   id: string;
@@ -94,6 +101,7 @@ function ActionIcon({ intent, className = 'w-5 h-5' }: { intent: LeadIntent; cla
 export default function BannerSlider() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [actionCards, setActionCards] = useState<QuickAction[]>(DEFAULT_ACTIONS);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const { openModal } = useLeadStore();
 
   useEffect(() => {
@@ -149,60 +157,87 @@ export default function BannerSlider() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/30" />
       </div>
 
-      {/* Clean Modern 4-Card Action Dock */}
+      {/* Thoughtful 4-Card Action Dock (shadcn + Framer Motion + Spotlight) */}
       <div className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pb-6 sm:pb-10 pt-24">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4">
-          {actionCards.map((action, idx) => (
-            <motion.button
-              key={action.id}
-              type="button"
-              onClick={() => openModal('', action.intent)}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                delay: idx * 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="group relative flex flex-col justify-between text-left rounded-2xl border border-white/[0.12] bg-zinc-950/60 backdrop-blur-xl p-4 sm:p-5 lg:p-6 transition-all duration-300 hover:bg-zinc-900/80 hover:border-white/25 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40 cursor-pointer"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <ActionIcon
-                      intent={action.intent}
-                      className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-white/75 group-hover:text-[#eb0a1e] transition-colors duration-300 shrink-0"
+        <div
+          className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4"
+          onMouseLeave={() => setActiveId(null)}
+        >
+          {actionCards.map((action, idx) => {
+            const isHighlighted = activeId === action.id;
+
+            return (
+              <motion.div
+                key={action.id}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.5,
+                  delay: idx * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileTap={{ scale: 0.985 }}
+                onMouseEnter={() => setActiveId(action.id)}
+                className="relative"
+              >
+                <SpotlightCard className="h-full bg-zinc-950/65 hover:bg-zinc-900/75 transition-colors duration-300">
+                  {/* Framer Motion shared-layout precision top rail */}
+                  {isHighlighted && (
+                    <motion.div
+                      layoutId="hero-card-rail"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-r from-transparent via-[#eb0a1e] to-transparent z-20"
                     />
-                    <span className="font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.06em] uppercase text-white/45 truncate">
-                      {action.tag}
-                    </span>
-                  </div>
-                  <ArrowUpRight
-                    size={15}
-                    strokeWidth={1.75}
-                    className="text-white/30 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0"
-                  />
-                </div>
+                  )}
 
-                <h3 className="font-sans text-sm sm:text-base lg:text-[17px] font-semibold tracking-tight text-white leading-snug">
-                  {action.title}
-                </h3>
+                  <button
+                    type="button"
+                    onFocus={() => setActiveId(action.id)}
+                    onBlur={() => setActiveId(null)}
+                    onClick={() => openModal('', action.intent)}
+                    className="relative z-10 flex h-full w-full flex-col justify-between p-4 sm:p-5 lg:p-6 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40 rounded-2xl cursor-pointer"
+                  >
+                    <CardHeader className="gap-0">
+                      <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <ActionIcon
+                            intent={action.intent}
+                            className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-white/75 group-hover:text-[#eb0a1e] transition-colors duration-300 shrink-0"
+                          />
+                          <span className="font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.06em] uppercase text-white/45 group-hover:text-white/65 transition-colors truncate">
+                            {action.tag}
+                          </span>
+                        </div>
+                        <ArrowUpRight
+                          size={15}
+                          strokeWidth={1.75}
+                          className="text-white/30 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0"
+                        />
+                      </div>
 
-                <p className="hidden sm:block mt-1.5 font-sans text-xs sm:text-[13px] text-white/55 font-normal leading-relaxed line-clamp-2">
-                  {action.description}
-                </p>
-              </div>
+                      <CardTitle className="font-sans text-sm sm:text-base lg:text-[17px] font-semibold tracking-tight text-white">
+                        {action.title}
+                      </CardTitle>
 
-              <div className="mt-3 sm:mt-5 pt-2.5 sm:pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11px] sm:text-xs font-medium text-white/70 group-hover:text-white transition-colors">
-                <span className="truncate">{action.cta}</span>
-                <ArrowRight
-                  size={13}
-                  strokeWidth={1.75}
-                  className="text-white/35 group-hover:text-[#eb0a1e] group-hover:translate-x-1 transition-all duration-300 shrink-0"
-                />
-              </div>
-            </motion.button>
-          ))}
+                      <CardDescription className="hidden sm:block mt-1.5 font-sans text-xs sm:text-[13px] text-white/55 font-normal leading-relaxed line-clamp-2">
+                        {action.description}
+                      </CardDescription>
+                    </CardHeader>
+
+                    <CardFooter className="mt-3 sm:mt-5 pt-2.5 sm:pt-3 border-t border-white/[0.08] justify-between w-full text-[11px] sm:text-xs font-medium text-white/70 group-hover:text-white transition-colors">
+                      <span className="truncate">{action.cta}</span>
+                      <ArrowRight
+                        size={13}
+                        strokeWidth={1.75}
+                        className="text-white/35 group-hover:text-[#eb0a1e] group-hover:translate-x-1 transition-all duration-300 shrink-0"
+                      />
+                    </CardFooter>
+                  </button>
+                </SpotlightCard>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

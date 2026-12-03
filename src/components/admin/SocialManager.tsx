@@ -11,7 +11,7 @@ import {
 import { SocialLink, SocialPlatform } from '@/lib/types/admin';
 import SocialIcon, { PLATFORM_CONFIG } from './SocialIcon';
 import { toast } from '@/lib/toast';
-import { AdminBadge, AdminButton, AdminModal, AdminPageHeader } from './AdminUI';
+import { AdminButton, AdminModal, AdminPageHeader } from './AdminUI';
 
 interface SocialManagerProps {
   initialSocialLinks: SocialLink[];
@@ -205,17 +205,17 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                 <div className="space-y-3">
                   {/* Top Row: Icon + Name + Green Switch */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl adm-surface-muted flex items-center justify-center text-[var(--adm-fg)] shrink-0">
-                        <SocialIcon platform={link.platform} size={22} />
-                      </div>
+                    <div className="flex items-center gap-2.5 min-w-0 text-[var(--adm-fg)]">
+                      <SocialIcon platform={link.platform} size={26} />
                       <div className="min-w-0">
                         <h3 className="text-sm font-semibold text-[var(--adm-fg)] truncate">
                           {link.label}
                         </h3>
-                        <span className="text-[11px] text-[var(--adm-fg-subtle)] block truncate">
-                          {cfg.name}
-                        </span>
+                        {link.label.trim().toLowerCase() !== cfg.name.toLowerCase() && (
+                          <span className="text-[11px] text-[var(--adm-fg-subtle)] block truncate">
+                            {cfg.name}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -252,12 +252,9 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                   </div>
                 </div>
 
-                {/* Bottom Bar: Status + Open + Delete + Green Save */}
+                {/* Bottom Bar: Open + Delete + Green Save */}
                 <div className="pt-2.5 border-t border-[var(--adm-border)] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <AdminBadge tone={link.enabled ? 'success' : 'neutral'}>
-                      {link.enabled ? 'Live' : 'Off'}
-                    </AdminBadge>
+                  <div className="flex items-center gap-1">
                     <a
                       href={link.url}
                       target="_blank"

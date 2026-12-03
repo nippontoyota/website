@@ -127,18 +127,18 @@ export default function Footer() {
             {/* Social Links */}
             <div className="mt-12 pt-12 border-t border-zinc-800">
               <h4 className="font-display text-[11px] font-bold mb-6 tracking-widest text-zinc-400">CONNECT WITH US</h4>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-5">
                 {socials.map((s) => (
                   <a
                     key={s.id}
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-xl bg-white/[0.07] border border-white/10 hover:bg-white/[0.15] hover:border-white/25 hover:scale-105 flex items-center justify-center text-white transition-all duration-200 shadow-sm"
+                    className="inline-flex items-center justify-center text-zinc-200 hover:text-white hover:scale-110 transition-transform duration-200"
                     title={s.label}
                     aria-label={s.label}
                   >
-                    <SocialIcon platform={s.platform} size={20} />
+                    <SocialIcon platform={s.platform} size={26} />
                   </a>
                 ))}
               </div>

@@ -206,8 +206,8 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                   {/* Top Row: Icon + Name + Green Switch */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-lg adm-surface-muted flex items-center justify-center text-[var(--adm-fg)] shrink-0">
-                        <SocialIcon platform={link.platform} size={18} />
+                      <div className="w-10 h-10 rounded-xl adm-surface-muted flex items-center justify-center text-[var(--adm-fg)] shrink-0">
+                        <SocialIcon platform={link.platform} size={22} />
                       </div>
                       <div className="min-w-0">
                         <h3 className="text-sm font-semibold text-[var(--adm-fg)] truncate">
@@ -323,7 +323,7 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                           : 'border-[var(--adm-border)] text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
                       }`}
                     >
-                      <SocialIcon platform={p} size={16} />
+                      <SocialIcon platform={p} size={20} />
                       <span className="text-[11px] truncate max-w-full">{cfg.name}</span>
                     </button>
                   );

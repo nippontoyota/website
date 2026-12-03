@@ -134,11 +134,11 @@ export default function Footer() {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center text-white hover:bg-[#eb0a1e] hover:scale-105 transition-all duration-300 shadow-md"
+                    className="w-10 h-10 rounded-xl bg-white/[0.07] border border-white/10 hover:bg-white/[0.15] hover:border-white/25 hover:scale-105 flex items-center justify-center text-white transition-all duration-200 shadow-sm"
                     title={s.label}
                     aria-label={s.label}
                   >
-                    <SocialIcon platform={s.platform} size={18} />
+                    <SocialIcon platform={s.platform} size={20} />
                   </a>
                 ))}
               </div>

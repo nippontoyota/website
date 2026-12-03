@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { useLeadStore, LeadIntent } from '@/store/useLeadStore';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
 import {
@@ -48,7 +48,7 @@ const DEFAULT_ACTIONS: QuickAction[] = [
   },
   {
     id: 'brochure',
-    tag: '2026 Model Year',
+    tag: '2026 Lineup',
     title: 'Brochures & Specs',
     description: 'Official Toyota Bharat catalogs, variant comparisons & ADAS spec sheets.',
     cta: 'Download Specs',
@@ -138,7 +138,7 @@ export default function BannerSlider() {
   }, []);
 
   return (
-    <section className="relative w-full min-h-[640px] sm:min-h-[720px] md:min-h-[780px] lg:min-h-[860px] xl:h-[95dvh] overflow-hidden bg-black flex flex-col justify-end">
+    <section className="relative w-full min-h-[88svh] md:min-h-[760px] lg:min-h-[860px] xl:h-[95dvh] overflow-hidden bg-black flex flex-col justify-end">
       {/* Full-Bleed Background Video */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <video
@@ -157,10 +157,46 @@ export default function BannerSlider() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/30" />
       </div>
 
-      {/* Thoughtful 4-Card Action Dock (shadcn + Framer Motion + Spotlight) */}
-      <div className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pb-6 sm:pb-10 pt-24">
+      {/* Responsive Hero Action Dock */}
+      <div className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pb-5 md:pb-10 pt-24">
+        {/* Mobile (< md): Native Grouped Action Sheet — avoids cramped 2x2 boxes */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="md:hidden rounded-2xl border border-white/[0.12] bg-zinc-950/75 backdrop-blur-xl overflow-hidden divide-y divide-white/[0.08] shadow-2xl"
+        >
+          {actionCards.map((action) => (
+            <button
+              key={action.id}
+              type="button"
+              onClick={() => openModal('', action.intent)}
+              className="group w-full flex items-center gap-3.5 px-4 py-3.5 text-left active:bg-white/[0.07] transition-colors focus:outline-none focus-visible:bg-white/[0.06] cursor-pointer"
+            >
+              <ActionIcon
+                intent={action.intent}
+                className="w-[18px] h-[18px] text-white/75 group-active:text-[#eb0a1e] transition-colors shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <span className="block font-sans text-[14px] font-semibold tracking-tight text-white leading-snug">
+                  {action.title}
+                </span>
+                <span className="block font-sans text-[11px] text-white/50 mt-0.5 truncate">
+                  {action.tag} · {action.cta}
+                </span>
+              </div>
+              <ChevronRight
+                size={16}
+                strokeWidth={1.75}
+                className="text-white/35 group-active:text-white group-active:translate-x-0.5 transition-all shrink-0"
+              />
+            </button>
+          ))}
+        </motion.div>
+
+        {/* Tablet & Desktop (md+): 4-Column SpotlightCard Dock */}
         <div
-          className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4"
+          className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-4"
           onMouseLeave={() => setActiveId(null)}
         >
           {actionCards.map((action, idx) => {
@@ -196,16 +232,16 @@ export default function BannerSlider() {
                     onFocus={() => setActiveId(action.id)}
                     onBlur={() => setActiveId(null)}
                     onClick={() => openModal('', action.intent)}
-                    className="relative z-10 flex h-full w-full flex-col justify-between p-4 sm:p-5 lg:p-6 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40 rounded-2xl cursor-pointer"
+                    className="relative z-10 flex h-full w-full flex-col justify-between p-5 lg:p-6 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40 rounded-2xl cursor-pointer"
                   >
                     <CardHeader className="gap-0">
-                      <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
+                      <div className="flex items-center justify-between gap-2 mb-4">
                         <div className="flex items-center gap-2 min-w-0">
                           <ActionIcon
                             intent={action.intent}
-                            className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-white/75 group-hover:text-[#eb0a1e] transition-colors duration-300 shrink-0"
+                            className="w-5 h-5 text-white/75 group-hover:text-[#eb0a1e] transition-colors duration-300 shrink-0"
                           />
-                          <span className="font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.06em] uppercase text-white/45 group-hover:text-white/65 transition-colors truncate">
+                          <span className="font-sans text-[11px] font-medium tracking-[0.06em] uppercase text-white/45 group-hover:text-white/65 transition-colors truncate">
                             {action.tag}
                           </span>
                         </div>
@@ -216,16 +252,16 @@ export default function BannerSlider() {
                         />
                       </div>
 
-                      <CardTitle className="font-sans text-sm sm:text-base lg:text-[17px] font-semibold tracking-tight text-white">
+                      <CardTitle className="font-sans text-base lg:text-[17px] font-semibold tracking-tight text-white">
                         {action.title}
                       </CardTitle>
 
-                      <CardDescription className="hidden sm:block mt-1.5 font-sans text-xs sm:text-[13px] text-white/55 font-normal leading-relaxed line-clamp-2">
+                      <CardDescription className="mt-1.5 font-sans text-[13px] text-white/55 font-normal leading-relaxed line-clamp-2">
                         {action.description}
                       </CardDescription>
                     </CardHeader>
 
-                    <CardFooter className="mt-3 sm:mt-5 pt-2.5 sm:pt-3 border-t border-white/[0.08] justify-between w-full text-[11px] sm:text-xs font-medium text-white/70 group-hover:text-white transition-colors">
+                    <CardFooter className="mt-5 pt-3 border-t border-white/[0.08] justify-between w-full text-xs font-medium text-white/70 group-hover:text-white transition-colors">
                       <span className="truncate">{action.cta}</span>
                       <ArrowRight
                         size={13}

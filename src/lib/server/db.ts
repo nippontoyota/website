@@ -78,7 +78,7 @@ const INITIAL_HERO_CARDS: HeroActionCard[] = [
   },
   {
     id: 'brochure',
-    tag: '2026 Specs',
+    tag: '2026 Lineup',
     subTag: 'Official Catalogs',
     title: 'Brochures & Specs',
     description: 'Official Toyota Bharat catalogs, variant comparisons & ADAS spec sheets.',

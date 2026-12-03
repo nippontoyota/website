@@ -20,7 +20,6 @@ interface VehicleEditorModalProps {
   onSaved: (vehicle: VehicleModel) => void;
 }
 
-const CATEGORY_OPTIONS = ['cars', 'suv', 'mpv', 'hybrid', 'sedan', '4x4', 'ev'];
 const STATUS_OPTIONS: { value: VehicleStatus; label: string }[] = [
   { value: 'AVAILABLE', label: 'Available in showrooms' },
   { value: 'UPCOMING', label: 'Upcoming launch' },
@@ -42,7 +41,6 @@ export default function VehicleEditorModal({
   const [slug, setSlug] = useState(vehicle?.slug || '');
   const [fullName, setFullName] = useState(vehicle?.fullName || '');
   const [tagline, setTagline] = useState(vehicle?.tagline || '');
-  const [category, setCategory] = useState<string[]>(vehicle?.category || ['cars']);
   const [status, setStatus] = useState<VehicleStatus>(vehicle?.status || 'AVAILABLE');
   const [badge, setBadge] = useState(vehicle?.badge || '');
   const [basePrice, setBasePrice] = useState(vehicle?.basePrice || '');
@@ -81,14 +79,6 @@ export default function VehicleEditorModal({
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '')
       );
-    }
-  };
-
-  const toggleCategory = (cat: string) => {
-    if (category.includes(cat)) {
-      setCategory(category.filter((c) => c !== cat));
-    } else {
-      setCategory([...category, cat]);
     }
   };
 
@@ -273,7 +263,7 @@ export default function VehicleEditorModal({
       name,
       fullName: fullName || `Toyota ${name}`,
       tagline,
-      category,
+      category: vehicle?.category || ['cars'],
       status,
       badge: badge.trim() || null,
       basePrice: basePrice || 'TBA',
@@ -439,46 +429,19 @@ export default function VehicleEditorModal({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
-                  Availability Status
-                </label>
-                <AdminSelect
-                  value={status}
-                  onChange={(val) => setStatus(val as VehicleStatus)}
-                  options={STATUS_OPTIONS.map((opt) => ({
-                    value: opt.value,
-                    label: opt.label,
-                  }))}
-                  className="w-full"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
-                  Categories
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {CATEGORY_OPTIONS.map((cat) => {
-                    const isSelected = category.includes(cat);
-                    return (
-                      <button
-                        type="button"
-                        key={cat}
-                        onClick={() => toggleCategory(cat)}
-                        className={`rounded-full px-2.5 py-1 text-xs font-medium uppercase border transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
-                            : 'bg-[var(--adm-surface-muted)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                Availability Status
+              </label>
+              <AdminSelect
+                value={status}
+                onChange={(val) => setStatus(val as VehicleStatus)}
+                options={STATUS_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                }))}
+                className="w-full"
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[var(--adm-border)]">

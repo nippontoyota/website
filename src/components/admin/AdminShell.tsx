@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import ToastContainer from './ToastContainer';
 import {
-  LayoutDashboard,
   Car,
   IndianRupee,
   BookOpen,
@@ -29,7 +28,6 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: '/team-portal', label: 'Overview', icon: LayoutDashboard, group: 0 },
   { href: '/team-portal/leads', label: 'Customer Leads', icon: Inbox, group: 0 },
   { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car, group: 1 },
   { href: '/team-portal/pricing', label: 'Pricing & RTO', icon: IndianRupee, group: 1 },
@@ -206,7 +204,7 @@ export default function AdminShell({ children }: AdminShellProps) {
           >
             <Menu size={18} />
           </button>
-          <Link href="/team-portal" className="flex items-center gap-2">
+          <Link href="/team-portal/leads" className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#eb0a1e]" />
             <span className="text-sm font-semibold tracking-tight text-[var(--adm-fg)]">
               Nippon Toyota
@@ -238,7 +236,7 @@ export default function AdminShell({ children }: AdminShellProps) {
           } pb-3 mb-2 border-b border-[var(--adm-border)] shrink-0`}
         >
           {!collapsed && (
-            <Link href="/team-portal" className="flex items-center gap-2 min-w-0">
+            <Link href="/team-portal/leads" className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-[#eb0a1e] shrink-0" />
               <span className="text-sm font-semibold tracking-tight text-[var(--adm-fg)] truncate">
                 Nippon Toyota

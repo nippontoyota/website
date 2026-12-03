@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   Search,
   Download,
@@ -8,13 +9,25 @@ import {
   Phone,
   Trash2,
   Edit2,
+  BellRing,
+  CarFront,
+  BookOpenCheck,
+  MapPinned,
 } from 'lucide-react';
 import { LeadRecord, LeadStatus } from '@/lib/types/admin';
 import { toast } from '@/lib/toast';
 import { AdminButton, AdminModal, AdminPageHeader, AdminSelect, type AdminSelectOption } from './AdminUI';
 
+interface SummaryStats {
+  availableModels: number;
+  totalModels: number;
+  brochuresCount: number;
+  branchesCount: number;
+}
+
 interface LeadsManagerProps {
   initialLeads: LeadRecord[];
+  summaryStats?: SummaryStats;
 }
 
 const LEAD_STATUS_OPTIONS: AdminSelectOption[] = [
@@ -60,7 +73,7 @@ const cleanDisplayNote = (note?: string) => {
   return trimmed;
 };
 
-export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
+export default function LeadsManager({ initialLeads, summaryStats }: LeadsManagerProps) {
   const [leads, setLeads] = useState<LeadRecord[]>(initialLeads);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState<string>('ALL');
@@ -183,58 +196,100 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
 
   const totalCount = leads.length;
   const newCount = leads.filter((l) => l.status === 'NEW').length;
-  const inProgressCount = leads.filter((l) =>
-    ['CONTACTED', 'TEST_DRIVE_SCHEDULED'].includes(l.status)
-  ).length;
-  const bookedCount = leads.filter((l) => l.status === 'BOOKED').length;
 
   return (
     <div className="space-y-4">
       <AdminPageHeader
         title="Customer Leads"
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Inline Clickable Summary Badges */}
-            <button
-              type="button"
-              onClick={() => setSelectedStatus('ALL')}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium border cursor-pointer transition-colors ${
-                selectedStatus === 'ALL'
-                  ? 'bg-[var(--adm-fg)] text-[var(--adm-surface)] border-transparent'
-                  : 'adm-surface text-[var(--adm-fg-muted)]'
-              }`}
-            >
-              All {totalCount}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedStatus('NEW')}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-medium border adm-badge-danger cursor-pointer"
-            >
-              New {newCount}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedStatus('CONTACTED')}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-medium border adm-badge-warning cursor-pointer"
-            >
-              Follow-up {inProgressCount}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedStatus('BOOKED')}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-medium border adm-badge-success cursor-pointer"
-            >
-              Booked {bookedCount}
-            </button>
-
-            <AdminButton variant="secondary" onClick={handleExportCSV}>
-              <Download size={14} />
-              <span>Export CSV</span>
-            </AdminButton>
-          </div>
+          <AdminButton variant="secondary" onClick={handleExportCSV}>
+            <Download size={14} />
+            <span>Export CSV</span>
+          </AdminButton>
         }
       />
+
+      {/* Portal KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button
+          type="button"
+          onClick={() => setSelectedStatus(selectedStatus === 'NEW' ? 'ALL' : 'NEW')}
+          className={`adm-surface rounded-xl px-4 py-3.5 text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+            selectedStatus === 'NEW'
+              ? 'border-[#eb0a1e]/40 ring-1 ring-[#eb0a1e]/20'
+              : 'hover:border-[var(--adm-border-strong)]'
+          }`}
+        >
+          <div className="min-w-0">
+            <div className="text-xs font-medium text-[var(--adm-fg-muted)]">New Leads</div>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-2xl font-bold tracking-tight text-[var(--adm-fg)] tabular-nums">
+                {newCount}
+              </span>
+              <span className="text-xs text-[var(--adm-fg-subtle)]">{totalCount} total</span>
+            </div>
+          </div>
+          <BellRing size={22} strokeWidth={1.85} className="text-[#eb0a1e] shrink-0" />
+        </button>
+
+        {summaryStats && (
+          <>
+            <Link
+              href="/team-portal/vehicles"
+              className="adm-surface rounded-xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[var(--adm-fg-muted)]">Vehicles Live</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-2xl font-bold tracking-tight text-[var(--adm-fg)] tabular-nums">
+                    {summaryStats.availableModels}
+                  </span>
+                  <span className="text-xs text-[var(--adm-fg-subtle)]">
+                    of {summaryStats.totalModels} models
+                  </span>
+                </div>
+              </div>
+              <CarFront size={22} strokeWidth={1.85} className="text-emerald-600 shrink-0" />
+            </Link>
+
+            <Link
+              href="/team-portal/brochures"
+              className="adm-surface rounded-xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[var(--adm-fg-muted)]">
+                  Brochures Ready
+                </div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-2xl font-bold tracking-tight text-[var(--adm-fg)] tabular-nums">
+                    {summaryStats.brochuresCount}
+                  </span>
+                  <span className="text-xs text-[var(--adm-fg-subtle)]">
+                    of {summaryStats.totalModels} linked
+                  </span>
+                </div>
+              </div>
+              <BookOpenCheck size={22} strokeWidth={1.85} className="text-sky-600 shrink-0" />
+            </Link>
+
+            <Link
+              href="/team-portal/branches"
+              className="adm-surface rounded-xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[var(--adm-fg-muted)]">Branches</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-2xl font-bold tracking-tight text-[var(--adm-fg)] tabular-nums">
+                    {summaryStats.branchesCount}
+                  </span>
+                  <span className="text-xs text-[var(--adm-fg-subtle)]">Across Kerala</span>
+                </div>
+              </div>
+              <MapPinned size={22} strokeWidth={1.85} className="text-amber-600 shrink-0" />
+            </Link>
+          </>
+        )}
+      </div>
 
       {/* Unified Full-Width Filter Bar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">

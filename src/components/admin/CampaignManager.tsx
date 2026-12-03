@@ -356,7 +356,7 @@ export default function CampaignManager({
                 type="button"
                 onClick={() => handleToggleAnnouncement(!campaigns.announcementBar.enabled)}
                 className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
-                  campaigns.announcementBar.enabled ? 'bg-[#eb0a1e]' : 'bg-slate-300'
+                  campaigns.announcementBar.enabled ? 'bg-emerald-500' : 'bg-[var(--adm-border-strong)]'
                 }`}
                 role="switch"
                 aria-checked={campaigns.announcementBar.enabled}
@@ -452,7 +452,7 @@ export default function CampaignManager({
                 type="button"
                 onClick={() => handleToggleExitIntent(!campaigns.exitIntentOffer.enabled)}
                 className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
-                  campaigns.exitIntentOffer.enabled ? 'bg-[#eb0a1e]' : 'bg-slate-300'
+                  campaigns.exitIntentOffer.enabled ? 'bg-emerald-500' : 'bg-[var(--adm-border-strong)]'
                 }`}
                 role="switch"
                 aria-checked={campaigns.exitIntentOffer.enabled}

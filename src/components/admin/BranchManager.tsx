@@ -203,7 +203,8 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
         {filtered.map((b) => (
           <div
             key={b.id}
-            className="adm-surface rounded-xl p-4 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
+            onClick={() => openEditModal(b)}
+            className="adm-surface adm-card-interactive rounded-xl p-4 flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -223,6 +224,7 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
                   <span className="text-[var(--adm-fg-subtle)]">Phone</span>
                   <a
                     href={`tel:${b.phone}`}
+                    onClick={(e) => e.stopPropagation()}
                     className="font-medium text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center gap-1"
                   >
                     <Phone size={11} />
@@ -237,6 +239,7 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
                       href={`https://wa.me/${b.whatsapp.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       className="font-medium text-emerald-600 hover:underline inline-flex items-center gap-1"
                     >
                       <MessageSquare size={11} />
@@ -254,6 +257,7 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
                 href={b.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className="text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] inline-flex items-center gap-1 font-medium"
               >
                 <MapPin size={12} className="text-[#eb0a1e]" />
@@ -262,13 +266,16 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
               </a>
 
               <div className="flex items-center gap-1.5">
-                <AdminButton variant="secondary" className="py-1 px-2.5 text-xs" onClick={() => openEditModal(b)}>
+                <span className="text-xs font-medium text-[var(--adm-fg-subtle)] group-hover:text-[var(--adm-fg)] inline-flex items-center gap-1 transition-colors">
                   <Edit3 size={12} />
                   <span>Edit</span>
-                </AdminButton>
+                </span>
                 <button
                   type="button"
-                  onClick={() => handleDelete(b)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDelete(b);
+                  }}
                   className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
                   title="Remove branch"
                 >

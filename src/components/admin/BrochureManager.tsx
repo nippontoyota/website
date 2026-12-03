@@ -172,7 +172,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
           return (
             <div
               key={v.id}
-              className="adm-surface rounded-xl p-4 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
+              className="adm-surface rounded-xl p-4 flex flex-col justify-between hover:bg-[var(--adm-hover)] hover:border-[var(--adm-border-strong)] transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2.5">

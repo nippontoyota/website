@@ -54,7 +54,7 @@ body {
   --adm-fg-muted: #475569;
   --adm-fg-subtle: #64748b;
   --adm-input: #ffffff;
-  --adm-hover: #f8fafc;
+  --adm-hover: #f1f5f9;
   --adm-nav-active-bg: #fff1f2;
   --adm-nav-active-fg: #dc2626;
   --adm-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
@@ -72,7 +72,7 @@ body {
   --adm-fg-muted: #a1a1aa;
   --adm-fg-subtle: #71717a;
   --adm-input: #141418;
-  --adm-hover: rgba(255, 255, 255, 0.04);
+  --adm-hover: rgba(255, 255, 255, 0.06);
   --adm-nav-active-bg: rgba(235, 10, 30, 0.14);
   --adm-nav-active-fg: #ff5a65;
   --adm-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
@@ -83,6 +83,16 @@ body {
   background-color: var(--adm-surface);
   border: 1px solid var(--adm-border);
   box-shadow: var(--adm-shadow);
+}
+
+.adm-card-interactive {
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.adm-card-interactive:hover {
+  background-color: var(--adm-hover);
+  border-color: var(--adm-border-strong);
 }
 
 .adm-surface-muted {

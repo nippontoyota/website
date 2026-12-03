@@ -197,10 +197,11 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
             return (
               <div
                 key={link.id}
-                className="adm-surface rounded-xl p-5 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors"
+                onClick={() => openEditModal(link)}
+                className="adm-surface adm-card-interactive rounded-xl p-4 sm:p-5 flex flex-col justify-between group"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center justify-between mb-3.5">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-lg adm-surface-muted flex items-center justify-center text-[var(--adm-fg)] shrink-0">
                         <SocialIcon platform={link.platform} size={20} />
@@ -209,7 +210,7 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                         <span className="text-xs text-[var(--adm-fg-subtle)] block">
                           {cfg.name}
                         </span>
-                        <h3 className="text-base font-semibold text-[var(--adm-fg)] truncate">
+                        <h3 className="text-sm font-semibold text-[var(--adm-fg)] truncate">
                           {link.label}
                         </h3>
                       </div>
@@ -217,11 +218,16 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
 
                     <button
                       type="button"
-                      onClick={() => handleToggle(link)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggle(link);
+                      }}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors p-0.5 ${
-                        link.enabled ? 'bg-[#eb0a1e]' : 'bg-slate-300'
+                        link.enabled ? 'bg-emerald-500' : 'bg-[var(--adm-border-strong)]'
                       }`}
                       title={link.enabled ? 'Turn off' : 'Turn on'}
+                      role="switch"
+                      aria-checked={link.enabled}
                     >
                       <span
                         className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
@@ -231,7 +237,7 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                     </button>
                   </div>
 
-                  <div className="adm-surface-muted rounded-lg p-3 space-y-1 mb-4 text-xs">
+                  <div className="adm-surface-muted rounded-lg p-3 space-y-1 mb-3.5 text-xs">
                     {link.handle && (
                       <div className="font-medium text-[var(--adm-fg)] truncate">
                         {link.handle}
@@ -241,6 +247,7 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       className="text-[var(--adm-fg-muted)] hover:text-[#eb0a1e] hover:underline flex items-center gap-1 truncate"
                     >
                       <span className="truncate">{link.url}</span>
@@ -255,13 +262,16 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                   </AdminBadge>
 
                   <div className="flex items-center gap-1.5">
-                    <AdminButton variant="secondary" className="py-1 px-2.5 text-xs" onClick={() => openEditModal(link)}>
+                    <span className="text-xs font-medium text-[var(--adm-fg-subtle)] group-hover:text-[var(--adm-fg)] inline-flex items-center gap-1 transition-colors">
                       <Edit3 size={12} />
                       <span>Edit</span>
-                    </AdminButton>
+                    </span>
                     <button
                       type="button"
-                      onClick={() => handleDelete(link)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(link);
+                      }}
                       className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
                       title="Delete channel"
                     >

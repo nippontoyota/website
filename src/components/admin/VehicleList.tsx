@@ -192,7 +192,8 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
         {filteredVehicles.map((v) => (
           <div
             key={v.id}
-            className="adm-surface rounded-xl p-4 flex flex-col justify-between hover:border-[var(--adm-border-strong)] transition-colors group"
+            onClick={() => handleEdit(v)}
+            className="adm-surface adm-card-interactive rounded-xl p-4 flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -202,7 +203,10 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
 
                 <button
                   type="button"
-                  onClick={() => handleToggleStatus(v)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleStatus(v);
+                  }}
                   title="Switch availability"
                   className="cursor-pointer shrink-0"
                 >
@@ -270,17 +274,20 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
             <div className="pt-3 mt-3 border-t border-[var(--adm-border)] flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => handleDelete(v)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDelete(v);
+                }}
                 className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                 title="Remove model"
               >
                 <Trash2 size={15} />
               </button>
 
-              <AdminButton variant="secondary" className="py-1 px-2.5 text-xs" onClick={() => handleEdit(v)}>
+              <span className="text-xs font-medium text-[var(--adm-fg-subtle)] group-hover:text-[var(--adm-fg)] inline-flex items-center gap-1.5 transition-colors">
                 <Edit3 size={12} />
                 <span>Edit</span>
-              </AdminButton>
+              </span>
             </div>
           </div>
         ))}

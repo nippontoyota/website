@@ -473,17 +473,23 @@ export async function getStoreData(forceFresh = false): Promise<NipponStoreData>
     parsed = buildInitialStoreData();
   }
 
-  // Attempt to sync from Supabase if configured
+  // Attempt to sync from Supabase if configured (queries run in parallel for lower latency)
   const supabase = getSupabaseClient();
   if (supabase) {
     try {
-      // 1. Fetch config from Supabase
-      const { data: configRow } = await supabase
-        .from('nippon_config')
-        .select('data')
-        .eq('id', 'main_store')
-        .maybeSingle();
+      const [configRes, leadsRes] = await Promise.all([
+        supabase
+          .from('nippon_config')
+          .select('data')
+          .eq('id', 'main_store')
+          .maybeSingle(),
+        supabase
+          .from('nippon_leads')
+          .select('*')
+          .order('created_at', { ascending: false }),
+      ]);
 
+      const configRow = configRes.data;
       if (configRow?.data) {
         const cfg = configRow.data as Partial<NipponStoreData>;
         if (cfg.vehicles && Array.isArray(cfg.vehicles)) parsed.vehicles = cfg.vehicles;
@@ -494,17 +500,12 @@ export async function getStoreData(forceFresh = false): Promise<NipponStoreData>
         if (cfg.socialLinks && Array.isArray(cfg.socialLinks)) parsed.socialLinks = cfg.socialLinks;
       }
 
-      // 2. Fetch leads from Supabase
-      const { data: leadRows } = await supabase
-        .from('nippon_leads')
-        .select('*')
-        .order('created_at', { ascending: false });
-
+      const leadRows = leadsRes.data;
       if (leadRows && Array.isArray(leadRows) && leadRows.length > 0) {
         parsed.leads = (leadRows as SupabaseLeadRow[]).map(mapRowToLead);
       }
     } catch (sbErr) {
-      // Supabase table may not exist yet or network issue; safely fall back to local file
+      // Supabase table may not exist yet or network issue; safely fall back to local store data
       console.warn('Supabase sync skipped, using local store data:', sbErr);
     }
   }

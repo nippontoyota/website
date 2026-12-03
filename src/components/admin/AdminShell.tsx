@@ -79,6 +79,10 @@ export default function AdminShell({ children }: AdminShellProps) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [pendingNav, setPendingNav] = useState<{ href: string; fromPathname: string } | null>(null);
+
+  const effectivePathname =
+    pendingNav && pendingNav.fromPathname === pathname ? pendingNav.href : pathname;
 
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
@@ -116,14 +120,21 @@ export default function AdminShell({ children }: AdminShellProps) {
               {group.items.map((item) => {
                 const { icon: Icon, href, label } = item;
                 const isActive =
-                  pathname === href || pathname === href.replace('/team-portal', '/admin');
+                  effectivePathname === href ||
+                  effectivePathname === href.replace('/team-portal', '/admin');
 
                 return (
                   <Link
                     key={href}
                     href={href}
-                    onClick={onNavigate}
-                    className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    prefetch={true}
+                    onClick={() => {
+                      if (effectivePathname !== href) {
+                        setPendingNav({ href, fromPathname: pathname });
+                      }
+                      onNavigate?.();
+                    }}
+                    className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-100 ${
                       isActive
                         ? 'font-semibold text-[var(--adm-nav-active-fg)]'
                         : 'font-medium text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]'
@@ -134,7 +145,7 @@ export default function AdminShell({ children }: AdminShellProps) {
                         layoutId={`${groupPrefix}-active`}
                         className="absolute inset-0 rounded-lg pointer-events-none"
                         style={{ backgroundColor: 'var(--adm-nav-active-bg)' }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        transition={{ type: 'spring', stiffness: 750, damping: 46, mass: 0.3 }}
                       />
                     )}
                     <Icon

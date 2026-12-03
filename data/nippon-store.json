@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T14:53:27.700Z",
+  "lastUpdated": "2026-12-03T14:53:54.944Z",
   "vehicles": [
     {
       "id": "glanza",
@@ -1962,7 +1962,7 @@
       "title": "Book a Test Drive",
       "intent": "TEST_DRIVE",
       "subTag": "Home or Showroom",
-      "enabled": false,
+      "enabled": true,
       "pillsTitle": "Demo Fleet",
       "description": "Home or showroom drives across Kerala with a Toyota product specialist."
     },
@@ -1991,7 +1991,7 @@
       "title": "On-Road Price & EMI",
       "intent": "PRICE_LIST",
       "subTag": "On-Road Breakdown",
-      "enabled": false,
+      "enabled": true,
       "pillsTitle": "Price Breakdown",
       "description": "District-wise MVD tax slabs (13%–21%), insurance & TFS finance plans."
     },
@@ -2020,7 +2020,7 @@
       "title": "Brochures & Specs",
       "intent": "BROCHURE",
       "subTag": "Official Catalogs",
-      "enabled": false,
+      "enabled": true,
       "pillsTitle": "Catalog Contents",
       "description": "Official Toyota Bharat catalogs, variant comparisons & ADAS spec sheets."
     }

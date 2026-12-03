@@ -115,9 +115,9 @@ export default async function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Main Split: Recent Leads + Quick Shortcuts */}
+      {/* Main Split: Full-Width Recent Leads + Compact Shortcuts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-8 adm-surface rounded-xl overflow-hidden">
+        <div className="lg:col-span-9 adm-surface rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--adm-border)] flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[var(--adm-fg)]">
               Recent Leads
@@ -171,7 +171,7 @@ export default async function AdminDashboardPage() {
                           <div className="font-medium text-[var(--adm-fg)]">
                             {lead.targetCar || 'General'}
                           </div>
-                          {lead.location && (
+                          {lead.location && lead.location !== '-' && (
                             <div className="text-xs text-[var(--adm-fg-subtle)]">{lead.location}</div>
                           )}
                         </td>
@@ -207,7 +207,7 @@ export default async function AdminDashboardPage() {
           )}
         </div>
 
-        <div className="lg:col-span-4 adm-surface rounded-xl overflow-hidden">
+        <div className="lg:col-span-3 adm-surface rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--adm-border)]">
             <h2 className="text-sm font-semibold text-[var(--adm-fg)]">Quick Actions</h2>
           </div>

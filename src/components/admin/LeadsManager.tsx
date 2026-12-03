@@ -40,6 +40,13 @@ const LEAD_TYPES = [
   { key: 'SERVICE', label: 'Service' },
 ];
 
+const cleanDisplayNote = (note?: string) => {
+  if (!note) return null;
+  const trimmed = note.trim();
+  if (!trimmed || /^Submitted via website form\./i.test(trimmed)) return null;
+  return trimmed;
+};
+
 export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
   const [leads, setLeads] = useState<LeadRecord[]>(initialLeads);
   const [searchTerm, setSearchTerm] = useState('');
@@ -171,42 +178,55 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
   return (
     <div className="space-y-4">
       <AdminPageHeader
-        title={`Customer Leads (${totalCount})`}
+        title="Customer Leads"
         actions={
-          <AdminButton variant="secondary" onClick={handleExportCSV}>
-            <Download size={14} />
-            <span>Export CSV ({filteredLeads.length})</span>
-          </AdminButton>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Inline Clickable Summary Badges */}
+            <button
+              type="button"
+              onClick={() => setSelectedStatus('ALL')}
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium border cursor-pointer transition-colors ${
+                selectedStatus === 'ALL'
+                  ? 'bg-[var(--adm-fg)] text-[var(--adm-surface)] border-transparent'
+                  : 'adm-surface text-[var(--adm-fg-muted)]'
+              }`}
+            >
+              All {totalCount}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedStatus('NEW')}
+              className="rounded-lg px-2.5 py-1.5 text-xs font-medium border adm-badge-danger cursor-pointer"
+            >
+              New {newCount}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedStatus('CONTACTED')}
+              className="rounded-lg px-2.5 py-1.5 text-xs font-medium border adm-badge-warning cursor-pointer"
+            >
+              Follow-up {inProgressCount}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedStatus('BOOKED')}
+              className="rounded-lg px-2.5 py-1.5 text-xs font-medium border adm-badge-success cursor-pointer"
+            >
+              Booked {bookedCount}
+            </button>
+
+            <AdminButton variant="secondary" onClick={handleExportCSV}>
+              <Download size={14} />
+              <span>Export CSV</span>
+            </AdminButton>
+          </div>
         }
       />
 
-      {/* Compact Stats + Filters */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
-          <span className="text-xs font-medium text-[var(--adm-fg-muted)]">Total</span>
-          <span className="text-lg font-semibold text-[var(--adm-fg)]">{totalCount}</span>
-        </div>
-
-        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
-          <span className="text-xs font-medium text-[#eb0a1e]">New</span>
-          <span className="text-lg font-semibold text-[#eb0a1e]">{newCount}</span>
-        </div>
-
-        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
-          <span className="text-xs font-medium text-amber-600">Follow-up</span>
-          <span className="text-lg font-semibold text-amber-600">{inProgressCount}</span>
-        </div>
-
-        <div className="adm-surface rounded-xl px-4 py-3 flex items-center justify-between">
-          <span className="text-xs font-medium text-emerald-600">Booked</span>
-          <span className="text-lg font-semibold text-emerald-600">{bookedCount}</span>
-        </div>
-      </div>
-
-      {/* Compact Search + Status Dropdown + Type Chips */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-col sm:flex-row gap-2.5 flex-1 max-w-2xl">
-          <div className="relative flex-1">
+      {/* Unified Full-Width Filter Bar */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+        <div className="flex flex-col sm:flex-row gap-2 flex-1">
+          <div className="relative flex-1 max-w-md">
             <Search
               size={15}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--adm-fg-subtle)]"
@@ -224,7 +244,7 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
             value={selectedStatus}
             onChange={setSelectedStatus}
             options={STATUS_FILTER_OPTIONS}
-            className="sm:w-44 py-1.5"
+            className="sm:w-40 py-1.5"
           />
         </div>
 
@@ -249,19 +269,19 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
         </div>
       </div>
 
-      {/* Leads Table */}
+      {/* Full-Width Leads Table */}
       <div className="adm-surface rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--adm-border)] text-xs font-medium text-[var(--adm-fg-subtle)] bg-[var(--adm-surface-muted)]">
-                <th className="py-2.5 px-4">Date</th>
-                <th className="py-2.5 px-4">Customer</th>
-                <th className="py-2.5 px-4">Phone</th>
-                <th className="py-2.5 px-4">Model</th>
-                <th className="py-2.5 px-4">Type</th>
-                <th className="py-2.5 px-4">Status</th>
-                <th className="py-2.5 px-4 text-right">Actions</th>
+                <th className="py-2.5 px-3.5">Date</th>
+                <th className="py-2.5 px-3.5">Customer</th>
+                <th className="py-2.5 px-3.5">Phone</th>
+                <th className="py-2.5 px-3.5">Model</th>
+                <th className="py-2.5 px-3.5">Type</th>
+                <th className="py-2.5 px-3.5">Status</th>
+                <th className="py-2.5 px-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--adm-border)]">
@@ -270,31 +290,32 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                 const waUrl = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(
                   `Hello ${lead.name}, thank you for contacting Nippon Toyota regarding the ${lead.targetCar || 'Toyota range'}. How can we assist you today?`
                 )}`;
+                const note = cleanDisplayNote(lead.notes);
 
                 return (
                   <tr key={lead.id} className="hover:bg-[var(--adm-hover)] transition-colors">
-                    <td suppressHydrationWarning className="py-2.5 px-4 text-xs text-[var(--adm-fg-subtle)] whitespace-nowrap">
-                      <div className="font-medium text-[var(--adm-fg-muted)]">
+                    <td suppressHydrationWarning className="py-2.5 px-3.5 text-xs text-[var(--adm-fg-subtle)] whitespace-nowrap">
+                      <span className="font-medium text-[var(--adm-fg-muted)]">
                         {new Date(lead.createdAt).toLocaleDateString()}
-                      </div>
-                      <div suppressHydrationWarning>
+                      </span>
+                      <span suppressHydrationWarning className="ml-1.5">
                         {new Date(lead.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </div>
+                      </span>
                     </td>
 
-                    <td className="py-2.5 px-4">
+                    <td className="py-2.5 px-3.5">
                       <div className="font-medium text-[var(--adm-fg)]">{lead.name}</div>
-                      {lead.location && (
+                      {lead.location && lead.location !== '-' && (
                         <div className="text-xs text-[var(--adm-fg-subtle)]">{lead.location}</div>
                       )}
-                      {lead.notes && (
-                        <div className="text-xs text-[var(--adm-fg-muted)] italic truncate max-w-xs">
-                          &ldquo;{lead.notes}&rdquo;
+                      {note && (
+                        <div className="text-xs text-[var(--adm-fg-muted)] italic truncate max-w-sm">
+                          &ldquo;{note}&rdquo;
                         </div>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-4 whitespace-nowrap">
+                    <td className="py-2.5 px-3.5 whitespace-nowrap">
                       <a
                         href={`tel:${lead.phone}`}
                         className="text-sm text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center gap-1.5"
@@ -304,22 +325,22 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                       </a>
                     </td>
 
-                    <td className="py-2.5 px-4">
+                    <td className="py-2.5 px-3.5">
                       <div className="font-medium text-[var(--adm-fg)]">
                         {lead.targetCar || 'General'}
                       </div>
-                      {lead.currentCar && (
+                      {lead.currentCar && lead.currentCar !== '-' && (
                         <div className="text-xs text-[var(--adm-fg-subtle)]">
                           Trade-in: {lead.currentCar}
                         </div>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-4 text-xs text-[var(--adm-fg-muted)] capitalize whitespace-nowrap">
+                    <td className="py-2.5 px-3.5 text-xs text-[var(--adm-fg-muted)] capitalize whitespace-nowrap">
                       {lead.leadType.toLowerCase().replace('_', ' ')}
                     </td>
 
-                    <td className="py-2.5 px-4">
+                    <td className="py-2.5 px-3.5">
                       <AdminSelect
                         variant="pill"
                         value={lead.status}
@@ -328,8 +349,8 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                       />
                     </td>
 
-                    <td className="py-2.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1">
                         <a
                           href={waUrl}
                           target="_blank"
@@ -348,7 +369,7 @@ export default function LeadsManager({ initialLeads }: LeadsManagerProps) {
                             setNotesText(lead.notes || '');
                           }}
                           className="p-1.5 rounded-lg text-[var(--adm-fg-subtle)] hover:text-[var(--adm-fg)] hover:bg-[var(--adm-hover)] cursor-pointer"
-                          title="Notes"
+                          title="Edit notes"
                         >
                           <Edit2 size={14} />
                         </button>

@@ -347,36 +347,31 @@ export default function CampaignManager({
 
       {/* TAB 2: ANNOUNCEMENT BAR */}
       {activeTab === 'announcement' && (
-        <div className="adm-surface rounded-xl p-6 max-w-2xl space-y-5">
-          <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--adm-border)]">
-            <div>
-              <h2 className="text-base font-semibold text-[var(--adm-fg)]">Top Announcement Bar</h2>
-              <p className="text-xs text-[var(--adm-fg-muted)]">
-                Displayed at the very top of the website for offers or dealership announcements.
-              </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-7 adm-surface rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-[var(--adm-border)]">
+              <h2 className="text-sm font-semibold text-[var(--adm-fg)]">Top Announcement Bar</h2>
+
+              <button
+                type="button"
+                onClick={() => handleToggleAnnouncement(!campaigns.announcementBar.enabled)}
+                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
+                  campaigns.announcementBar.enabled ? 'bg-[#eb0a1e]' : 'bg-slate-300'
+                }`}
+                role="switch"
+                aria-checked={campaigns.announcementBar.enabled}
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    campaigns.announcementBar.enabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleToggleAnnouncement(!campaigns.announcementBar.enabled)}
-              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
-                campaigns.announcementBar.enabled ? 'bg-[#eb0a1e]' : 'bg-slate-300'
-              }`}
-              role="switch"
-              aria-checked={campaigns.announcementBar.enabled}
-            >
-              <span
-                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                  campaigns.announcementBar.enabled ? 'translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </button>
-          </div>
-
-          <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                   Badge (optional)
                 </label>
                 <input
@@ -389,12 +384,12 @@ export default function CampaignManager({
                     })
                   }
                   placeholder="e.g. New Launch"
-                  className="adm-input w-full px-3.5 py-2 text-sm"
+                  className="adm-input w-full px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                   Link URL (optional)
                 </label>
                 <input
@@ -407,13 +402,13 @@ export default function CampaignManager({
                     })
                   }
                   placeholder="/contact"
-                  className="adm-input w-full px-3.5 py-2 text-sm font-mono"
+                  className="adm-input w-full px-3 py-2 text-sm font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                 Message
               </label>
               <textarea
@@ -425,22 +420,22 @@ export default function CampaignManager({
                     announcementBar: { ...campaigns.announcementBar, text: e.target.value },
                   })
                 }
-                className="adm-input w-full px-3.5 py-2 text-sm"
+                className="adm-input w-full px-3 py-2 text-sm"
               />
             </div>
+          </div>
 
-            <div className="pt-2">
-              <span className="text-xs font-medium text-[var(--adm-fg-subtle)] block mb-2">
-                Preview
-              </span>
-              <div className="rounded-lg py-2 px-4 bg-[#eb0a1e] text-white text-xs flex items-center justify-center gap-2 text-center">
-                {campaigns.announcementBar.badge && (
-                  <span className="px-1.5 py-0.5 rounded bg-black/25 font-semibold uppercase text-[10px]">
-                    {campaigns.announcementBar.badge}
-                  </span>
-                )}
-                <span>{campaigns.announcementBar.text}</span>
-              </div>
+          <div className="lg:col-span-5 adm-surface-muted rounded-xl p-5 space-y-3">
+            <span className="text-xs font-medium text-[var(--adm-fg-subtle)] block">
+              Live Preview ({campaigns.announcementBar.enabled ? 'Visible' : 'Hidden'})
+            </span>
+            <div className="rounded-lg py-2.5 px-4 bg-[#eb0a1e] text-white text-xs flex items-center justify-center gap-2 text-center">
+              {campaigns.announcementBar.badge && (
+                <span className="px-1.5 py-0.5 rounded bg-black/25 font-semibold uppercase text-[10px]">
+                  {campaigns.announcementBar.badge}
+                </span>
+              )}
+              <span>{campaigns.announcementBar.text}</span>
             </div>
           </div>
         </div>
@@ -448,36 +443,31 @@ export default function CampaignManager({
 
       {/* TAB 3: EXIT OFFER */}
       {activeTab === 'exit' && (
-        <div className="adm-surface rounded-xl p-6 max-w-2xl space-y-5">
-          <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--adm-border)]">
-            <div>
-              <h2 className="text-base font-semibold text-[var(--adm-fg)]">Exit Offer Popup</h2>
-              <p className="text-xs text-[var(--adm-fg-muted)]">
-                Shows once when a desktop visitor moves their cursor toward leaving the page.
-              </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-7 adm-surface rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-[var(--adm-border)]">
+              <h2 className="text-sm font-semibold text-[var(--adm-fg)]">Exit Offer Popup</h2>
+
+              <button
+                type="button"
+                onClick={() => handleToggleExitIntent(!campaigns.exitIntentOffer.enabled)}
+                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
+                  campaigns.exitIntentOffer.enabled ? 'bg-[#eb0a1e]' : 'bg-slate-300'
+                }`}
+                role="switch"
+                aria-checked={campaigns.exitIntentOffer.enabled}
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    campaigns.exitIntentOffer.enabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleToggleExitIntent(!campaigns.exitIntentOffer.enabled)}
-              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 ${
-                campaigns.exitIntentOffer.enabled ? 'bg-[#eb0a1e]' : 'bg-slate-300'
-              }`}
-              role="switch"
-              aria-checked={campaigns.exitIntentOffer.enabled}
-            >
-              <span
-                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                  campaigns.exitIntentOffer.enabled ? 'translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </button>
-          </div>
-
-          <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                   Offer Amount
                 </label>
                 <input
@@ -490,12 +480,12 @@ export default function CampaignManager({
                     })
                   }
                   placeholder="₹25,000"
-                  className="adm-input w-full px-3.5 py-2 text-sm font-semibold"
+                  className="adm-input w-full px-3 py-2 text-sm font-semibold"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+                <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                   Headline
                 </label>
                 <input
@@ -507,13 +497,13 @@ export default function CampaignManager({
                       exitIntentOffer: { ...campaigns.exitIntentOffer, headline: e.target.value },
                     })
                   }
-                  className="adm-input w-full px-3.5 py-2 text-sm"
+                  className="adm-input w-full px-3 py-2 text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1.5">
+              <label className="block text-xs font-medium text-[var(--adm-fg-muted)] mb-1">
                 Subtitle
               </label>
               <textarea
@@ -525,7 +515,7 @@ export default function CampaignManager({
                     exitIntentOffer: { ...campaigns.exitIntentOffer, subheadline: e.target.value },
                   })
                 }
-                className="adm-input w-full px-3.5 py-2 text-sm"
+                className="adm-input w-full px-3 py-2 text-sm"
               />
             </div>
 
@@ -546,9 +536,22 @@ export default function CampaignManager({
                       exitIntentOffer: { ...campaigns.exitIntentOffer, perkDetails: next },
                     });
                   }}
-                  className="adm-input w-full px-3.5 py-2 text-sm"
+                  className="adm-input w-full px-3 py-1.5 text-sm"
                 />
               ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 adm-surface-muted rounded-xl p-5 space-y-3">
+            <span className="text-xs font-medium text-[var(--adm-fg-subtle)] block">
+              Popup Preview ({campaigns.exitIntentOffer.enabled ? 'Active' : 'Hidden'})
+            </span>
+            <div className="rounded-xl bg-zinc-950 text-white p-5 border border-white/15 space-y-2">
+              <span className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#eb0a1e]">
+                {campaigns.exitIntentOffer.voucherAmount}
+              </span>
+              <h3 className="text-base font-semibold">{campaigns.exitIntentOffer.headline}</h3>
+              <p className="text-xs text-white/65">{campaigns.exitIntentOffer.subheadline}</p>
             </div>
           </div>
         </div>

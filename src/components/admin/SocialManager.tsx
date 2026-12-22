@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Plus,
   Trash2,
   ExternalLink,
   Share2,
+  Check,
+  Loader2,
 } from 'lucide-react';
 import { SocialLink, SocialPlatform } from '@/lib/types/admin';
 import SocialIcon, { PLATFORM_CONFIG } from './SocialIcon';
@@ -31,6 +33,17 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(initialSocialLinks);
   const [draftUrls, setDraftUrls] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const savedBadgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const activeTimers = timersRef.current;
+    return () => {
+      Object.values(activeTimers).forEach((t) => clearTimeout(t));
+      if (savedBadgeTimerRef.current) clearTimeout(savedBadgeTimerRef.current);
+    };
+  }, []);
 
   // Add New Channel Modal State
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -81,36 +94,68 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
     }
   };
 
-  const handleInlineSave = async (link: SocialLink) => {
-    const nextUrl = (draftUrls[link.id] ?? link.url).trim();
-    if (!nextUrl) {
-      toast.error('Please enter a valid URL');
-      return;
+  const persistUrl = useCallback(
+    async (link: SocialLink, candidateUrl: string, warnOnInvalid = false) => {
+      const nextUrl = candidateUrl.trim();
+      if (!nextUrl || nextUrl === link.url) return;
+
+      if (!/^https?:\/\/\S+$/i.test(nextUrl)) {
+        if (warnOnInvalid) {
+          toast.error('Please enter a valid URL starting with https:// or http://');
+        }
+        return;
+      }
+
+      setSavingId(link.id);
+      try {
+        const res = await fetch('/api/admin/socials', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: link.id, url: nextUrl }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save');
+
+        setSocialLinks((prev) =>
+          prev.map((s) => (s.id === link.id ? (data.socialLink || { ...s, url: nextUrl }) : s))
+        );
+        setDraftUrls((prev) => {
+          const next = { ...prev };
+          delete next[link.id];
+          return next;
+        });
+        setSavedId(link.id);
+        if (savedBadgeTimerRef.current) clearTimeout(savedBadgeTimerRef.current);
+        savedBadgeTimerRef.current = setTimeout(() => {
+          setSavedId((curr) => (curr === link.id ? null : curr));
+        }, 2000);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Could not save ${link.label}`);
+      } finally {
+        setSavingId((curr) => (curr === link.id ? null : curr));
+      }
+    },
+    []
+  );
+
+  const handleUrlChange = (link: SocialLink, nextValue: string) => {
+    setDraftUrls((prev) => ({ ...prev, [link.id]: nextValue }));
+    if (timersRef.current[link.id]) {
+      clearTimeout(timersRef.current[link.id]);
     }
+    timersRef.current[link.id] = setTimeout(() => {
+      persistUrl(link, nextValue, false);
+    }, 650);
+  };
 
-    setSavingId(link.id);
-    try {
-      const res = await fetch('/api/admin/socials', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: link.id, url: nextUrl }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save');
-
-      setSocialLinks((prev) =>
-        prev.map((s) => (s.id === link.id ? (data.socialLink || { ...s, url: nextUrl }) : s))
-      );
-      setDraftUrls((prev) => {
-        const next = { ...prev };
-        delete next[link.id];
-        return next;
-      });
-      toast.success(`Saved ${link.label}`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Could not save ${link.label}`);
-    } finally {
-      setSavingId(null);
+  const handleUrlBlur = (link: SocialLink) => {
+    if (timersRef.current[link.id]) {
+      clearTimeout(timersRef.current[link.id]);
+      delete timersRef.current[link.id];
+    }
+    const candidate = draftUrls[link.id];
+    if (candidate !== undefined) {
+      persistUrl(link, candidate, true);
     }
   };
 
@@ -198,17 +243,13 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
           {socialLinks.map((link) => {
             const cfg = PLATFORM_CONFIG[link.platform] || PLATFORM_CONFIG.custom;
             const currentUrl = draftUrls[link.id] ?? link.url;
-            const isDirty = currentUrl.trim() !== link.url;
             const isSaving = savingId === link.id;
+            const isSaved = savedId === link.id;
 
             return (
-              <form
+              <div
                 key={link.id}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleInlineSave(link);
-                }}
-                className="adm-surface rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:border-[var(--adm-border-strong)] transition-colors"
+                className="adm-surface rounded-2xl p-4 flex flex-col justify-between gap-3.5 hover:border-[var(--adm-border-strong)] transition-colors"
               >
                 <div className="space-y-3">
                   {/* Top Row: Icon + Name + Green Switch */}
@@ -245,22 +286,26 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                     </button>
                   </div>
 
-                  {/* Direct Inline URL Input */}
+                  {/* Direct Auto-Saving URL Input */}
                   <div>
                     <input
                       type="url"
                       required
                       value={currentUrl}
-                      onChange={(e) =>
-                        setDraftUrls((prev) => ({ ...prev, [link.id]: e.target.value }))
-                      }
+                      onChange={(e) => handleUrlChange(link, e.target.value)}
+                      onBlur={() => handleUrlBlur(link)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.currentTarget.blur();
+                        }
+                      }}
                       placeholder={cfg.placeholder}
                       className="adm-input w-full px-3 py-2 text-xs font-mono"
                     />
                   </div>
                 </div>
 
-                {/* Bottom Bar: Open + Delete + Green Save */}
+                {/* Bottom Bar: Open + Delete + Auto-save Status */}
                 <div className="pt-2.5 border-t border-[var(--adm-border)] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1">
                     <a
@@ -282,19 +327,23 @@ export default function SocialManager({ initialSocialLinks }: SocialManagerProps
                     </button>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={isSaving}
-                    className={`inline-flex items-center justify-center rounded-lg px-3.5 py-1.5 text-xs font-medium text-white transition-all cursor-pointer disabled:opacity-50 ${
-                      isDirty
-                        ? 'bg-emerald-600 hover:bg-emerald-700 shadow-xs'
-                        : 'bg-emerald-600/85 hover:bg-emerald-600'
-                    }`}
-                  >
-                    {isSaving ? 'Saving...' : 'Save'}
-                  </button>
+                  <span className="text-[11px] font-medium inline-flex items-center gap-1 min-h-[18px]">
+                    {isSaving ? (
+                      <span className="inline-flex items-center gap-1 text-[var(--adm-fg-muted)]">
+                        <Loader2 size={11} className="animate-spin" />
+                        <span>Saving...</span>
+                      </span>
+                    ) : isSaved ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-600">
+                        <Check size={12} strokeWidth={2.25} />
+                        <span>Saved</span>
+                      </span>
+                    ) : (
+                      <span className="text-[var(--adm-fg-subtle)]">Auto-save</span>
+                    )}
+                  </span>
                 </div>
-              </form>
+              </div>
             );
           })}
         </div>

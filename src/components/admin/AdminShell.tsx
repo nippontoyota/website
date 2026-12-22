@@ -19,6 +19,7 @@ import {
   Sun,
   Moon,
   ExternalLink,
+  MousePointerClick,
 } from 'lucide-react';
 
 interface AdminShellProps {
@@ -26,9 +27,10 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
+  { href: '/team-portal/visual-editor', label: 'Visual Editor', icon: MousePointerClick },
   { href: '/team-portal/leads', label: 'Customer Leads', icon: Inbox },
   { href: '/team-portal/vehicles', label: 'Vehicles', icon: Car },
-  { href: '/team-portal/pricing', label: 'Pricing & RTO', icon: IndianRupee },
+  { href: '/team-portal/pricing', label: 'Pricing', icon: IndianRupee },
   { href: '/team-portal/brochures', label: 'Brochures', icon: BookOpen },
   { href: '/team-portal/campaigns', label: 'Hero & Banners', icon: Megaphone },
   { href: '/team-portal/branches', label: 'Branches', icon: MapPin },
@@ -136,7 +138,7 @@ export default function AdminShell({ children }: AdminShellProps) {
                 {isActive && (
                   <motion.div
                     layoutId={`${groupPrefix}-active`}
-                    className="absolute inset-0 rounded-xl pointer-events-none border border-[#eb0a1e]/15"
+                    className="absolute inset-0 rounded-xl pointer-events-none shadow-xs"
                     style={{ backgroundColor: 'var(--adm-nav-active-bg)' }}
                     transition={{ type: 'spring', stiffness: 750, damping: 46, mass: 0.3 }}
                   />

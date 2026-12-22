@@ -13,11 +13,11 @@ export default function AdminDashboardLoading() {
         {[1, 2, 3, 4, 5, 6].map((idx) => (
           <div
             key={idx}
-            className="adm-surface rounded-xl p-5 space-y-4 h-44"
+            className="adm-surface rounded-2xl p-5 space-y-4 h-44"
           >
             <div className="flex items-center justify-between">
               <div className="h-4 w-20 rounded bg-[var(--adm-surface-muted)]" />
-              <div className="h-5 w-16 rounded-full bg-[var(--adm-surface-muted)]" />
+              <div className="h-5 w-16 rounded-lg bg-[var(--adm-surface-muted)]" />
             </div>
             <div className="h-16 rounded-lg bg-[var(--adm-surface-muted)]" />
             <div className="h-4 w-3/4 rounded bg-[var(--adm-surface-muted)]" />

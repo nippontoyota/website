@@ -9,7 +9,7 @@ function getSecret(): string {
 }
 
 export function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || 'nippon2026';
+  return process.env.ADMIN_PASSWORD || '9999';
 }
 
 export function verifyPassword(password: string): boolean {

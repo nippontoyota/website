@@ -1,502 +1,520 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, ChevronDown, Check, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { SegmentedTabs } from '@/components/ui/segmented-tabs';
+import { fetchPublicStore, getCachedPublicStore } from '@/lib/publicStoreClient';
+import {
+  cars,
+  INITIAL_SHOWCASE,
+  formatVehicleTitle,
+  getHeadlineMetrics,
+  getSwatchStyle,
+  mapStoreVehicle,
+  parseBasePriceLakhs,
+  type ShowcaseVehicle,
+  type StoreVehiclePayload,
+} from '@/data/showcaseCatalog';
 
-export const cars = [
-  {
-    id: "glanza",
-    name: "GLANZA",
-    highlight: "Premium hatchback, 1.2L DualJet petrol/CNG, 360-degree camera, HUD, touchscreen.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹6.73L – ₹9.99L" },
-      { label: "On-Road Kochi (Est.)", value: "₹8.37L – ₹12.20L" }
-    ],
-    image: "/glanza.png" 
-  },
-  {
-    id: "taisor",
-    name: "URBAN CRUISER TAISOR",
-    highlight: "Sub-4m crossover, 1.2L NA & 1.0L Turbo petrol, aggressive styling, wireless Android Auto/CarPlay.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹7.74L – ₹13.04L" },
-      { label: "On-Road Kochi (Est.)", value: "₹9.20L – ₹15.80L" }
-    ],
-    image: "/taisor.png" 
-  },
-  {
-    id: "rumion",
-    name: "RUMION",
-    highlight: "7-seater MPV, 1.5L K-Series engine with CNG option, high fuel efficiency, comfortable 3-row seating.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹10.44L – ₹13.73L" },
-      { label: "On-Road Kochi (Est.)", value: "₹12.09L – ₹17.67L" }
-    ],
-    image: "/rumion.png" 
-  },
-  {
-    id: "hyryder",
-    name: "URBAN CRUISER HYRYDER",
-    highlight: "Mid-size SUV, Neo Drive (Mild) & Self-Charging Strong Hybrid (27.97 km/l), AWD option available.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹11.14L – ₹20.19L" },
-      { label: "On-Road Kochi (Est.)", value: "₹13.50L – ₹24.80L" }
-    ],
-    image: "/hyryder.png" 
-  },
-  {
-    id: "ebella",
-    name: "URBAN CRUISER EBELLA",
-    highlight: "All-electric EV SUV concept/upcoming release. Detailed specs pending official dealer launch.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "TBA" },
-      { label: "On-Road Kochi (Est.)", value: "TBA" }
-    ],
-    image: "/ebella.png" 
-  },
-  {
-    id: "crysta",
-    name: "INNOVA CRYSTA",
-    highlight: "Premium utility MPV, 2.4L Diesel engine, proven durability, ladder-frame chassis, 7/8 seater.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹19.99L – ₹26.30L" },
-      { label: "On-Road Kochi (Est.)", value: "₹24.50L – ₹32.80L" }
-    ],
-    image: "/crysta.png" 
-  },
-  {
-    id: "hycross",
-    name: "INNOVA HYCROSS",
-    highlight: "Modern monocoque MPV, 2.0L Petrol & 2.0L Strong Hybrid, Panoramic Sunroof, ADAS, Ottoman seats.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹18.92L – ₹30.68L" },
-      { label: "On-Road Kochi (Est.)", value: "₹22.82L – ₹38.45L" }
-    ],
-    image: "/hycross.png" 
-  },
-  {
-    id: "hilux",
-    name: "HILUX",
-    highlight: "Heavy-duty pickup truck, 2.8L Diesel engine (500 Nm torque), 4x4 with high/low range, 700mm water wading capacity.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹30.40L – ₹37.90L" },
-      { label: "On-Road Kochi (Est.)", value: "₹38.00L – ₹47.50L" }
-    ],
-    image: "/hilux.png" 
-  },
-  {
-    id: "fortuner",
-    name: "FORTUNER",
-    highlight: "Iconic 7-seater SUV, 2.7L Petrol & 2.8L Diesel, 4x2 / 4x4 options, high resale value.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹33.43L – ₹51.44L" },
-      { label: "On-Road Kochi (Est.)", value: "₹41.50L – ₹63.50L" }
-    ],
-    image: "/fortuner-v2.png" 
-  },
-  {
-    id: "legender",
-    name: "LEGENDER",
-    highlight: "Sportier Fortuner variant, sharp LED headlamps, dual-tone exterior, wireless charging, sequential turn signals.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹43.66L – ₹50.09L" },
-      { label: "On-Road Kochi (Est.)", value: "₹54.65L – ₹62.68L" }
-    ],
-    image: "/legender.png" 
-  },
-  {
-    id: "camry",
-    name: "CAMRY",
-    highlight: "Executive luxury sedan, 2.5L Self-Charging Strong Hybrid, recliner rear seats, 9-speaker JBL audio.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹46.17L – ₹48.50L" },
-      { label: "On-Road Kochi (Est.)", value: "₹57.20L – ₹60.50L" }
-    ],
-    image: "/camry.png" 
-  },
-  {
-    id: "vellfire",
-    name: "VELLFIRE",
-    highlight: "Ultra-luxury MPV, VIP lounge seating, Executive Lounge package, 2.5L Strong Hybrid, dual sunroofs.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹1.22 Cr – ₹1.32 Cr" },
-      { label: "On-Road Kochi (Est.)", value: "₹1.52 Cr – ₹1.65 Cr" }
-    ],
-    image: "/vellfire.png" 
-  },
-  {
-    id: "lc300",
-    name: "LAND CRUISER 300",
-    highlight: "Flagship luxury off-road SUV built on GA-F platform. Features a 3.3L Twin-Turbo V6 Diesel engine, Multi-Terrain Select, and E-KDSS.",
-    stats: [
-      { label: "Ex-Showroom (Est.)", value: "₹2.10 Crore" },
-      { label: "On-Road Kochi (Est.)", value: "₹2.60 Cr – ₹2.70 Cr" }
-    ],
-    image: "/land-cruiser-300.png" 
-  }
+export { cars };
+
+const BODY_FILTERS = [
+  { id: 'all', label: 'All Models' },
+  { id: 'suv', label: 'SUVs' },
+  { id: 'mpv', label: 'MPVs' },
+  { id: 'hybrid', label: 'Strong Hybrid' },
+  { id: 'cars', label: 'Hatchback & Sedan' },
+  { id: '4x4', label: '4x4 Capable' },
+  { id: 'ev', label: 'Electric (EV)' },
 ];
 
-import { useLeadStore } from '@/store/useLeadStore';
+const FUEL_FILTERS = ['Petrol', 'Diesel', 'Hybrid', 'CNG', 'Electric'];
+const TRANSMISSION_FILTERS = ['Automatic', 'Manual'];
 
-export default function Vehicles() {
-  const { openModal } = useLeadStore();
-  const [carList, setCarList] = useState(cars);
-  const [activeCar, setActiveCar] = useState(cars[0]);
-  const [direction, setDirection] = useState(1);
-  const [hasSwiped, setHasSwiped] = useState(false);
+type SortMode = 'featured' | 'price-asc' | 'price-desc';
 
-  // Sync with dynamic Admin Store data in real time
-  useEffect(() => {
-    fetch('/api/public/store')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && Array.isArray(data.vehicles) && data.vehicles.length > 0) {
-          const mapped = data.vehicles.map((v: {
-            id?: string;
-            slug?: string;
-            name: string;
-            tagline?: string;
-            exShowroomRange?: string;
-            onRoadKochiRange?: string;
-            basePrice?: string;
-            image?: string;
-          }) => ({
-            id: v.slug || v.id || v.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-            name: v.name.toUpperCase(),
-            highlight: v.tagline || 'Experience unmatched Toyota craftsmanship and reliability.',
-            stats: [
-              { label: 'Ex-Showroom (Est.)', value: v.exShowroomRange || v.basePrice || 'TBA' },
-              { label: 'On-Road Kochi (Est.)', value: v.onRoadKochiRange || 'Contact Dealer' },
-            ],
-            image: v.image || '/hycross.png',
-          }));
-          setCarList(mapped);
-        }
-      })
-      .catch((err) => console.log('Public vehicles sync error:', err));
-  }, []);
+const SORT_OPTIONS: { value: SortMode; label: string }[] = [
+  { value: 'featured', label: 'Featured Order' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+];
 
-  useEffect(() => {
-    const el = document.getElementById(`car-nav-${activeCar.id}`);
-    const container = el?.parentElement;
-    if (el && container) {
-      // offsetLeft is relative to the offsetParent (the container since it has 'relative')
-      const scrollLeft = el.offsetLeft - container.offsetWidth / 2 + el.offsetWidth / 2;
-      container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
-    }
-  }, [activeCar.id]);
+function matchesBodyFilter(car: ShowcaseVehicle, filterId: string): boolean {
+  if (filterId === 'all') return true;
+  if (filterId === '4x4') {
+    const has4x4Spec = car.specs.some((s) => /4x4|awd/i.test(s.value));
+    const has4x4Var = car.variants.some((v) => /4wd|4x4|awd/i.test(v.name));
+    return car.category.includes('4x4') || has4x4Spec || has4x4Var;
+  }
+  return car.category.some((c) => c.toLowerCase() === filterId);
+}
 
-  // Mouse Parallax Logic
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  
-  const smoothConfig = { damping: 20, stiffness: 100, mass: 0.5 };
-  const smoothX = useSpring(mouseX, smoothConfig);
-  const smoothY = useSpring(mouseY, smoothConfig);
-  
-  const lightX = useTransform(smoothX, [-0.5, 0.5], ["30%", "70%"]);
-  const lightY = useTransform(smoothY, [-0.5, 0.5], ["20%", "60%"]);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(x);
-    mouseY.set(y);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
-  const handleNext = () => {
-    const currentIndex = carList.findIndex(c => c.id === activeCar.id);
-    setDirection(1);
-    setActiveCar(currentIndex < carList.length - 1 ? carList[currentIndex + 1] : carList[0]);
-  };
-
-  const handlePrev = () => {
-    const currentIndex = carList.findIndex(c => c.id === activeCar.id);
-    setDirection(-1);
-    setActiveCar(currentIndex > 0 ? carList[currentIndex - 1] : carList[carList.length - 1]);
-  };
-
-  const handleDragEnd = (e: unknown, { offset, velocity }: { offset: { x: number; y: number }, velocity: { x: number; y: number } }) => {
-    setHasSwiped(true);
-    if (offset.x < -30 || velocity.x < -300) {
-      handleNext();
-    } else if (offset.x > 30 || velocity.x > 300) {
-      handlePrev();
-    }
-  };
-
-  const carVariants = {
-    enter: (dir: number) => ({
-      opacity: 0,
-      x: dir > 0 ? 150 : -150,
-      scale: 0.95
-    }),
-    center: {
-      opacity: 1,
-      x: 0,
-      scale: 1
-    },
-    exit: (dir: number) => ({
-      opacity: 0,
-      x: dir > 0 ? -150 : 150,
-      scale: 0.95
+function matchesFuelFilters(car: ShowcaseVehicle, selectedFuels: string[]): boolean {
+  if (selectedFuels.length === 0) return true;
+  return selectedFuels.some((fuel) =>
+    car.variants.some((v) => {
+      const f = v.fuel.toLowerCase();
+      if (fuel === 'Hybrid') return f.includes('hybrid');
+      if (fuel === 'Petrol') return f.includes('petrol') && !f.includes('hybrid');
+      return f.includes(fuel.toLowerCase());
     })
+  );
+}
+
+function matchesTransmissionFilters(car: ShowcaseVehicle, selectedTrans: string[]): boolean {
+  if (selectedTrans.length === 0) return true;
+  return selectedTrans.some((t) =>
+    car.variants.some((v) => {
+      const tr = v.transmission.toLowerCase();
+      if (t === 'Automatic') return /at|amt|cvt|e-cvt|single speed/i.test(tr);
+      return /\bmt\b/i.test(tr);
+    })
+  );
+}
+
+export default function Vehicles({
+  initialVehicles,
+  initialHeading,
+}: {
+  initialVehicles?: StoreVehiclePayload[];
+  initialHeading?: string;
+}) {
+  const [carList, setCarList] = useState<ShowcaseVehicle[]>(() => {
+    if (initialVehicles && initialVehicles.length > 0) {
+      return initialVehicles.map(mapStoreVehicle);
+    }
+    const cached = getCachedPublicStore()?.vehicles;
+    if (cached && cached.length > 0) {
+      return (cached as StoreVehiclePayload[]).map(mapStoreVehicle);
+    }
+    return INITIAL_SHOWCASE;
+  });
+  const [lineupHeading, setLineupHeading] = useState<string>(
+    () => initialHeading ?? getCachedPublicStore()?.siteContent?.lineup?.heading ?? 'Model Lineup'
+  );
+  const [bodyFilter, setBodyFilter] = useState<string>('all');
+  const [fuelFilters, setFuelFilters] = useState<string[]>([]);
+  const [transFilters, setTransFilters] = useState<string[]>([]);
+  const [priceMode, setPriceMode] = useState<'ex' | 'onroad'>('ex');
+  const [sortMode, setSortMode] = useState<SortMode>('featured');
+  const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
+  const sortMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sortMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target as Node)) {
+        setSortMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSortMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [sortMenuOpen]);
+
+  useEffect(() => {
+    if (initialVehicles && initialVehicles.length > 0 && initialHeading) return;
+    fetchPublicStore().then((data) => {
+      if (data && Array.isArray(data.vehicles) && data.vehicles.length > 0) {
+        const mapped = (data.vehicles as StoreVehiclePayload[]).map(mapStoreVehicle);
+        setCarList(mapped);
+      }
+      if (data?.siteContent?.lineup?.heading) {
+        setLineupHeading(data.siteContent.lineup.heading);
+      }
+    });
+  }, [initialVehicles, initialHeading]);
+
+  const toggleFuel = (fuel: string) => {
+    setFuelFilters((prev) =>
+      prev.includes(fuel) ? prev.filter((item) => item !== fuel) : [...prev, fuel]
+    );
   };
+
+  const toggleTrans = (trans: string) => {
+    setTransFilters((prev) =>
+      prev.includes(trans) ? prev.filter((item) => item !== trans) : [...prev, trans]
+    );
+  };
+
+  const resetAllFilters = () => {
+    setBodyFilter('all');
+    setFuelFilters([]);
+    setTransFilters([]);
+    setSortMode('featured');
+  };
+
+  const hasActiveFilters =
+    bodyFilter !== 'all' || fuelFilters.length > 0 || transFilters.length > 0;
+
+  const activeFilterCount =
+    (bodyFilter !== 'all' ? 1 : 0) + fuelFilters.length + transFilters.length;
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of BODY_FILTERS) {
+      counts[item.id] = carList.filter((car) => matchesBodyFilter(car, item.id)).length;
+    }
+    return counts;
+  }, [carList]);
+
+  const filteredAndSortedCars = useMemo(() => {
+    const filtered = carList.filter(
+      (car) =>
+        matchesBodyFilter(car, bodyFilter) &&
+        matchesFuelFilters(car, fuelFilters) &&
+        matchesTransmissionFilters(car, transFilters)
+    );
+
+    if (sortMode === 'featured') return filtered;
+
+    return [...filtered].sort((a, b) => {
+      const priceA = parseBasePriceLakhs(
+        priceMode === 'onroad' ? a.onRoadKochiRange : a.exShowroomRange
+      );
+      const priceB = parseBasePriceLakhs(
+        priceMode === 'onroad' ? b.onRoadKochiRange : b.exShowroomRange
+      );
+      return sortMode === 'price-asc' ? priceA - priceB : priceB - priceA;
+    });
+  }, [carList, bodyFilter, fuelFilters, transFilters, sortMode, priceMode]);
 
   return (
-    <section 
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="bg-[#000000] min-h-screen pt-32 pb-24 md:pt-48 md:pb-32 relative overflow-hidden flex flex-col justify-center perspective-[2000px]"
-    >
-      {/* Dynamic Volumetric Spotlight mapped to mouse */}
-      <motion.div 
-        className="absolute inset-0 pointer-events-none mix-blend-screen"
-        style={{
-          background: useTransform(
-            [lightX, lightY],
-            ([x, y]) => `radial-gradient(circle at ${x} ${y}, rgba(235,10,30,0.12) 0%, rgba(0,0,0,0) 60%)`
-          )
-        }}
-      />
-
-      {/* Parallax Background Typography */}
-      <AnimatePresence mode="popLayout">
-        <motion.div
-          key={activeCar.id + "-bg"}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 0.04, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] text-center pointer-events-none whitespace-nowrap overflow-hidden z-0"
-        >
-          <h1 className="text-[18vw] font-druk text-white leading-none tracking-tighter mix-blend-overlay">
-            {activeCar.name}
-          </h1>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* 3D Showroom Floor (Perspective Grid & Light) */}
-      <div className="absolute bottom-[-10%] left-1/2 -translate-x-1/2 w-[150vw] h-[60vh] perspective-floor z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_70%)] rounded-[100%]" />
-        {/* Subtle floor grid lines */}
-        <div 
-          className="absolute inset-0 opacity-10 mix-blend-overlay"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: `40px 40px`,
-            transform: `rotateX(80deg) scale(2)`
-          }}
-        />
-      </div>
-
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10 w-full">
-        
-        {/* Sleek Horizontal Model Nav */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between mb-16 gap-6 pb-6 relative border-b border-white/20">
-          <div className="shrink-0 xl:mr-8 text-center xl:text-left w-full xl:w-auto">
-            <h2 className="text-xl md:text-2xl font-display font-bold tracking-[0.3em] uppercase text-white hover:text-white transition-colors duration-1000 ease-out cursor-default py-2">
-              Select Model
-            </h2>
+    <section id="vehicles" className="scroll-mt-20 bg-white text-[#1d1d1f] py-8 sm:py-10">
+      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Clean Top Header Bar */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 mb-5 border-b border-zinc-200/70">
+          <div>
+            <div className="flex items-baseline gap-3">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#1d1d1f]">
+                {lineupHeading}
+              </h2>
+              <span className="text-xs sm:text-sm text-zinc-500 tabular-nums">
+                {filteredAndSortedCars.length === carList.length
+                  ? `${carList.length} models`
+                  : `${filteredAndSortedCars.length} of ${carList.length} models`}
+              </span>
+            </div>
           </div>
 
-          <div 
-            className="flex overflow-x-auto gap-8 md:gap-12 [&::-webkit-scrollbar]:hidden w-full relative z-50 pointer-events-auto items-center pb-4 pt-2"
-          >
-            {carList.map((car, idx) => (
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Framer Motion Shared-Layout Price Mode Tabs */}
+            <SegmentedTabs
+              layoutId="vehicles-price-mode"
+              value={priceMode}
+              onChange={setPriceMode}
+              options={[
+                { value: 'ex', label: 'Ex-Showroom' },
+                { value: 'onroad', label: 'On-Road Kochi' },
+              ]}
+            />
+
+            {/* Clean In-House Sort Dropdown */}
+            <div className="relative" ref={sortMenuRef}>
               <button
-                key={car.id}
-                id={`car-nav-${car.id}`}
-                onClick={() => {
-                  const currentIndex = carList.findIndex(c => c.id === activeCar.id);
-                  if (idx !== currentIndex) {
-                    setDirection(idx > currentIndex ? 1 : -1);
-                    setActiveCar(car);
-                  }
-                }}
-                className={`shrink-0 text-[10px] md:text-[11px] font-bold tracking-[0.25em] uppercase transition-all duration-700 relative hover:text-white py-2 ${
-                  activeCar.id === car.id ? 'text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]' : 'text-zinc-500'
-                }`}
+                type="button"
+                onClick={() => setSortMenuOpen((o) => !o)}
+                aria-expanded={sortMenuOpen}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#f4f4f6] hover:bg-[#ececef] px-4 py-2 text-xs font-medium text-[#1d1d1f] transition-colors cursor-pointer"
               >
-                {car.name}
+                <span>{SORT_OPTIONS.find((opt) => opt.value === sortMode)?.label}</span>
+                <ChevronDown
+                  size={14}
+                  className={`text-zinc-700 transition-transform duration-200 ${
+                    sortMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
-            ))}
+
+              <AnimatePresence>
+                {sortMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full mt-2 w-48 rounded-2xl bg-white p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.1)] ring-1 ring-black/[0.06] z-40"
+                  >
+                    {SORT_OPTIONS.map((opt) => {
+                      const active = opt.value === sortMode;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setSortMode(opt.value);
+                            setSortMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#f4f4f7] text-[#1d1d1f] font-medium'
+                              : 'text-zinc-600 hover:bg-[#f8f8fa] hover:text-[#1d1d1f]'
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          {active && <Check size={13} className="text-[#e30a1e]" />}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Mobile Filter Trigger */}
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+              className={`lg:hidden inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+                mobileFiltersOpen || activeFilterCount > 0
+                  ? 'bg-[#18181b] text-white'
+                  : 'bg-[#f4f4f6] text-[#1d1d1f]'
+              }`}
+            >
+              <SlidersHorizontal size={13} />
+              <span>{activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}</span>
+            </button>
           </div>
         </div>
 
-        
-        {/* The Showroom Stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center relative">
-
-          
-          {/* Center Column: The Hero Car with Reflections and Parallax */}
-          <div className="lg:col-span-8 relative h-[250px] sm:h-[350px] lg:h-[500px] xl:h-[600px] flex flex-col items-center justify-center group">
-            
-            {/* Desktop Navigation Arrows */}
-            <div className="hidden lg:flex absolute inset-y-0 -left-12 -right-12 z-50 items-center justify-between pointer-events-none">
-              <button 
-                onClick={handlePrev}
-                className="w-12 h-12 rounded-full border border-white/20 bg-black/50 backdrop-blur-md flex items-center justify-center text-white/50 hover:text-white hover:border-[#eb0a1e] hover:bg-[#eb0a1e]/10 transition-all pointer-events-auto"
-                
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button 
-                onClick={handleNext}
-                className="w-12 h-12 rounded-full border border-white/20 bg-black/50 backdrop-blur-md flex items-center justify-center text-white/50 hover:text-white hover:border-[#eb0a1e] hover:bg-[#eb0a1e]/10 transition-all pointer-events-auto"
-                
-              >
-                <ChevronRight size={24} />
-              </button>
+        {/* Inventory Split: Modern Filter Panel + Responsive Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] gap-6 items-start">
+          {/* Left Filter Panel */}
+          <aside
+            className={`rounded-2xl bg-[#f7f7f9] border border-zinc-200/75 p-4 lg:sticky lg:top-20 space-y-5 ${
+              mobileFiltersOpen ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            {/* Body Category */}
+            <div>
+              <div className="flex items-center justify-between mb-2.5 px-1">
+                <h3 className="text-xs font-semibold text-[#18181b]">Category</h3>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-zinc-200/90 px-2 py-0.5 text-[11px] font-medium text-zinc-700 hover:text-[#e30a1e] hover:border-zinc-300 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw size={10} />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
+              <div className="space-y-0.5">
+                {BODY_FILTERS.map((item) => {
+                  const active = bodyFilter === item.id;
+                  const count = categoryCounts[item.id] ?? 0;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setBodyFilter(item.id)}
+                      className={`relative z-10 w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] transition-colors cursor-pointer select-none ${
+                        active
+                          ? 'text-[#18181b] font-semibold'
+                          : 'text-zinc-600 hover:text-[#18181b] hover:bg-white/60'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="vehicles-category-pill"
+                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                          className="absolute inset-0 -z-10 rounded-xl bg-white shadow-[0_1px_4px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.04]"
+                        />
+                      )}
+                      <span className="truncate">{item.label}</span>
+                      <span
+                        className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md transition-colors ${
+                          active
+                            ? 'bg-[#f4f4f6] text-[#18181b] font-semibold'
+                            : 'text-zinc-400'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Gesture Overlay: explicitly handles drag events independent of the crossfading images */}
-            <motion.div 
-              className="absolute inset-0 z-40 cursor-grab active:cursor-grabbing touch-pan-y flex items-end justify-center pb-8"
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.8}
-              onDragEnd={handleDragEnd}
-            >
-              {/* Mobile Swipe Indicator */}
-              {!hasSwiped && (
-                <motion.div 
-                  className="lg:hidden text-white/50 pointer-events-none mb-12 flex items-center justify-center"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1, duration: 0.5 }}
-                >
-                  <motion.div
-                    animate={{ x: [-4, 4, -4] }}
-                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                  >
-                    <span className="text-[10px] tracking-[0.3em] uppercase font-bold drop-shadow-md">&larr; Swipe &rarr;</span>
-                  </motion.div>
-                </motion.div>
-              )}
-            </motion.div>
-            
-            <AnimatePresence custom={direction}>
-              <motion.div
-                key={activeCar.id + "-img"}
-                custom={direction}
-                variants={carVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 w-full h-full z-20 scale-105 lg:scale-[1.18] origin-bottom"
-              >
-                {activeCar.image ? (
-                  <>
-                    {/* Main Car Image */}
-                    <Image 
-                      src={activeCar.image}
-                      alt={activeCar.name}
-                      fill sizes="100vw"
-                      className="object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.9)]"
-                      draggable={false}
-                      priority
-                      loading="eager"
-                    />
-                    
-                    {/* Physical Mirror Reflection on the Floor */}
-                    <div className="absolute top-[90%] left-0 right-0 h-full scale-y-[-1] opacity-20 [mask-image:linear-gradient(to_bottom,black_0%,transparent_30%)] blur-[2px] -z-10">
-                      <Image 
-                        src={activeCar.image}
-                        alt={`${activeCar.name} Reflection`}
-                        priority
-                        fill sizes="100vw"
-                        className="object-contain"
-                        draggable={false}
-                      />
-                    </div>
-                  </>
-                ) : null}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Right Column: High-End HUD */}
-          <div className="lg:col-span-3 lg:col-start-10 z-30 lg:-mt-16 xl:-mt-24">
-            <AnimatePresence mode="popLayout">
-              <motion.div
-                key={activeCar.id + "-stats"}
-                initial={{ opacity: 0, x: 30, filter: "blur(10px)" }}
-                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, x: -30, filter: "blur(10px)" }}
-                transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
-                className="flex flex-col space-y-6 relative"
-              >
-                {/* Header */}
-                <div className="border-b border-white/10 pb-4 relative z-10">
-                  <h2 className="font-display font-black text-3xl xl:text-4xl text-white tracking-[0.3em] uppercase leading-none drop-shadow-lg">
-                    {activeCar.name}
-                  </h2>
-                </div>
-
-                {/* Highlight & Features */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="relative z-10"
-                >
-                  <p className="font-sans text-sm md:text-base text-white/80 leading-relaxed font-light mb-6">
-                    {activeCar.highlight}
-                  </p>
-                </motion.div>
-
-                {/* Prices Grid */}
-                <div className="space-y-4 relative z-10 mb-8">
-                  {activeCar.stats.map((stat, idx) => (
-                    <motion.div 
-                      key={idx}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.6 + (idx * 0.1) }}
-                      className="border-b border-white/10 pb-3 flex flex-col hover:border-white/30 transition-colors duration-500"
+            {/* Powertrain Multi-Select Chips */}
+            <div className="pt-4 border-t border-zinc-200/70">
+              <h3 className="text-xs font-semibold text-[#18181b] mb-2.5 px-1">Powertrain</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {FUEL_FILTERS.map((fuel) => {
+                  const checked = fuelFilters.includes(fuel);
+                  return (
+                    <button
+                      key={fuel}
+                      type="button"
+                      aria-pressed={checked}
+                      onClick={() => toggleFuel(fuel)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium border transition-all cursor-pointer select-none ${
+                        checked
+                          ? 'bg-[#18181b] text-white border-[#18181b] shadow-xs'
+                          : 'bg-white text-zinc-700 border-zinc-200/90 hover:border-zinc-300 hover:text-[#18181b]'
+                      }`}
                     >
-                      <p className="text-[10px] font-bold tracking-[0.2em] text-zinc-400 uppercase mb-1">
-                        {stat.label}
-                      </p>
-                      <p className="font-display text-2xl md:text-3xl font-bold text-white tracking-tighter drop-shadow-md">
-                        {stat.value}
-                      </p>
-                    </motion.div>
-                  ))}
-                </div>
+                      {checked && <Check size={11} strokeWidth={2.5} />}
+                      <span>{fuel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-                {/* CTA */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8 }}
-                  className="relative z-10"
+            {/* Transmission Multi-Select Segmented Pills */}
+            <div className="pt-4 border-t border-zinc-200/70">
+              <h3 className="text-xs font-semibold text-[#18181b] mb-2.5 px-1">Transmission</h3>
+              <div className="grid grid-cols-2 gap-1.5">
+                {TRANSMISSION_FILTERS.map((trans) => {
+                  const checked = transFilters.includes(trans);
+                  return (
+                    <button
+                      key={trans}
+                      type="button"
+                      aria-pressed={checked}
+                      onClick={() => toggleTrans(trans)}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium border transition-all cursor-pointer select-none ${
+                        checked
+                          ? 'bg-[#18181b] text-white border-[#18181b] shadow-xs'
+                          : 'bg-white text-zinc-700 border-zinc-200/90 hover:border-zinc-300 hover:text-[#18181b]'
+                      }`}
+                    >
+                      {checked && <Check size={11} strokeWidth={2.5} />}
+                      <span>{trans}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Responsive Vehicle Cards Grid */}
+          <div>
+            {filteredAndSortedCars.length === 0 ? (
+              <Card className="rounded-3xl bg-[#f7f7f9] border-transparent p-12 text-center shadow-none">
+                <p className="font-display text-base font-medium text-[#1d1d1f]">
+                  No Toyota models match these filters.
+                </p>
+                <p className="text-sm text-zinc-700 mt-1">
+                  Try clearing one or more filters to view the full Kerala lineup.
+                </p>
+                <Button
+                  onClick={resetAllFilters}
+                  size="sm"
+                  className="mt-5"
                 >
-                  <button 
-                    onClick={() => openModal(activeCar.name, 'TEST_DRIVE')}
-                    className="group/btn relative w-full overflow-hidden bg-[#ed1b2f] border border-[#ed1b2f] text-white px-8 py-5 font-bold text-[11px] tracking-[0.2em] uppercase transition-all duration-700 hover:bg-[#c90013] hover:shadow-[0_0_40px_rgba(237,27,47,0.4)] rounded-sm"
-                  >
-                    <span className="relative z-10 flex items-center justify-between w-full">
-                      Book Test Drive
-                      <ArrowRight size={16} className="transform group-hover/btn:translate-x-3 transition-transform duration-700 ease-out" />
-                    </span>
-                  </button>
-                </motion.div>
+                  Clear All Filters
+                </Button>
+              </Card>
+            ) : (
+              <motion.div
+                layout
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filteredAndSortedCars.map((car) => {
+                    const metrics = getHeadlineMetrics(car.specs).slice(0, 2);
+                    const activePrice =
+                      priceMode === 'onroad' ? car.onRoadKochiRange : car.exShowroomRange;
 
+                    return (
+                      <motion.div
+                        key={car.id}
+                        layout
+                        initial={{ opacity: 0, scale: 0.97 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <Link href={`/vehicles/${car.id}`} className="block h-full">
+                          <Card className="group h-full flex flex-col justify-between p-4 bg-white hover:bg-[#f6f6f8] border-zinc-200/80 hover:border-zinc-300 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.08)] transition-colors duration-200">
+                            <div>
+                              {/* Clean Car Image with corner badge (no blank spacer row) */}
+                              <div className="relative w-full aspect-[16/10] bg-transparent mb-2">
+                                {car.badge && (
+                                  <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between gap-1.5 pointer-events-none">
+                                    <Badge variant="accent">
+                                      {formatVehicleTitle(car.badge)}
+                                    </Badge>
+                                  </div>
+                                )}
+                                <Image
+                                  src={car.image}
+                                  alt={car.fullName}
+                                  fill
+                                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 33vw, 25vw"
+                                  className="object-contain p-1 pt-3"
+                                />
+                              </div>
+
+                              {/* Paint Swatch Dots */}
+                              {car.colors.length > 0 && (
+                                <div className="flex items-center justify-center gap-1.5 mb-2.5">
+                                  {car.colors.slice(0, 6).map((c) => (
+                                    <span
+                                      key={c.id}
+                                      title={c.name}
+                                      className="w-2.5 h-2.5 rounded-[3px] ring-1 ring-black/15"
+                                      style={getSwatchStyle(c)}
+                                    />
+                                  ))}
+                                </div>
+                              )}
+
+                              {/* Name & Price */}
+                              <h3 className="font-display text-[15px] font-semibold text-[#1d1d1f] tracking-tight truncate">
+                                {formatVehicleTitle(car.name)}
+                              </h3>
+                              <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                                <span className="font-sans text-[13px] font-medium text-[#1d1d1f] tabular-nums whitespace-nowrap">
+                                  {activePrice}
+                                </span>
+                                <span className="text-[11px] text-zinc-500 whitespace-nowrap">
+                                  {priceMode === 'onroad' ? 'On-Road' : 'Ex-Showroom'}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Quick Specs & Open Detail Cue */}
+                            <div className="mt-3 pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-2 text-xs">
+                              <span className="text-zinc-600 truncate">
+                                {metrics.length > 0
+                                  ? metrics.map((m) => m.value).join(' · ')
+                                  : `${car.variants.length} trims`}
+                              </span>
+                              <span className="inline-flex items-center gap-1 font-medium text-[#1d1d1f] group-hover:text-[#e30a1e] transition-colors shrink-0">
+                                <span>Explore</span>
+                                <ArrowRight
+                                  size={12}
+                                  className="group-hover:translate-x-0.5 transition-transform"
+                                />
+                              </span>
+                            </div>
+                          </Card>
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
               </motion.div>
-            </AnimatePresence>
+            )}
           </div>
-
         </div>
       </div>
     </section>

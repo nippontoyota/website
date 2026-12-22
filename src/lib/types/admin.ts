@@ -2,6 +2,7 @@ export type CarColor = {
   id: string;
   name: string;
   hex: string;
+  secondaryHex?: string;
   dualTone?: boolean;
 };
 
@@ -158,6 +159,38 @@ export type SocialLink = {
   order: number;
 };
 
+export type SiteContentConfig = {
+  hero: {
+    headline: string;
+    subheadline: string;
+    primaryCtaLabel: string;
+    secondaryCtaLabel: string;
+    videoUrl: string;
+    posterUrl: string;
+  };
+  lineup: {
+    heading: string;
+  };
+  callback: {
+    heading: string;
+    subheadline: string;
+    phone: string;
+    hours: string;
+    branchesLabel: string;
+    ctaLabel: string;
+  };
+  footer: {
+    companyTitle: string;
+    legalName: string;
+    addressLine1: string;
+    addressLine2: string;
+    email: string;
+    phone1: string;
+    phone2: string;
+    bottomBarText: string;
+  };
+};
+
 export type NipponStoreData = {
   version: string;
   lastUpdated: string;
@@ -168,4 +201,5 @@ export type NipponStoreData = {
   leads: LeadRecord[];
   rtoConfig?: RegionalRTOConfig;
   socialLinks?: SocialLink[];
+  siteContent?: SiteContentConfig;
 };

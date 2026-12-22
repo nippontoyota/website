@@ -159,7 +159,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
           return (
             <div
               key={v.id}
-              className="adm-surface rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--adm-border-strong)] transition-colors"
+              className="adm-surface rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--adm-border-strong)] transition-colors"
             >
               <div>
                 <div className="w-full h-28 relative mb-3 flex items-center justify-center overflow-hidden">
@@ -184,7 +184,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
               <div className="pt-2.5 border-t border-[var(--adm-border)] flex items-center gap-2">
                 <label
                   title={isUploaded ? 'Click to replace PDF' : 'Upload PDF brochure'}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     isUploaded
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                       : 'border border-[var(--adm-border-strong)] bg-[var(--adm-surface-muted)] hover:bg-[var(--adm-hover)] text-[var(--adm-fg)]'
@@ -211,7 +211,7 @@ export default function BrochureManager({ initialVehicles }: BrochureManagerProp
                   <button
                     type="button"
                     onClick={() => openViewer(v)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] px-2.5 py-2 text-xs font-medium text-[var(--adm-fg)] transition-colors cursor-pointer whitespace-nowrap"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--adm-border-strong)] bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] px-2.5 py-2 text-xs font-medium text-[var(--adm-fg)] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Eye size={13} />
                     <span>View Brochure</span>

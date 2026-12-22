@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Phone } from 'lucide-react';
 import { useLeadStore } from '@/store/useLeadStore';
 import SocialIcon from '@/components/SocialIcon';
+import { fetchPublicStore, getCachedPublicStore } from '@/lib/publicStoreClient';
+import type { SiteContentConfig, SocialLink } from '@/lib/types/admin';
+import { DEFAULT_SITE_CONTENT } from '@/lib/defaultSiteContent';
 
 const DEFAULT_SOCIALS = [
   { id: 'social-instagram', platform: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/nippon.toyota/' },
@@ -14,146 +16,150 @@ const DEFAULT_SOCIALS = [
   { id: 'social-linkedin', platform: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/nippon-toyota/' },
 ];
 
-export default function Footer() {
+export default function Footer({
+  initialSocials,
+  initialFooterContent,
+}: {
+  initialSocials?: SocialLink[];
+  initialFooterContent?: SiteContentConfig['footer'];
+}) {
   const { openModal } = useLeadStore();
-  const [socials, setSocials] = useState(DEFAULT_SOCIALS);
+  const [socials, setSocials] = useState(() => {
+    if (initialSocials && initialSocials.length > 0) return initialSocials;
+    const cached = getCachedPublicStore()?.socialLinks;
+    return cached && cached.length > 0 ? cached : DEFAULT_SOCIALS;
+  });
+  const [footerCopy, setFooterCopy] = useState<SiteContentConfig['footer']>(
+    () =>
+      initialFooterContent ??
+      getCachedPublicStore()?.siteContent?.footer ??
+      DEFAULT_SITE_CONTENT.footer
+  );
 
   useEffect(() => {
-    fetch('/api/public/store')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.socialLinks && data.socialLinks.length > 0) {
-          setSocials(data.socialLinks);
-        }
-      })
-      .catch(() => {
-        // Fallback to default socials on offline/error
-      });
-  }, []);
+    if (initialSocials && initialFooterContent) return;
+    fetchPublicStore().then((data) => {
+      if (!initialSocials && data?.socialLinks && data.socialLinks.length > 0) {
+        setSocials(data.socialLinks);
+      }
+      if (!initialFooterContent && data?.siteContent?.footer) {
+        setFooterCopy(data.siteContent.footer);
+      }
+    });
+  }, [initialSocials, initialFooterContent]);
 
   return (
-    <footer className="bg-zinc-900 text-white relative z-20 uppercase">
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-20 md:py-24">
-        
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-8 gap-y-16">
-          
-          {/* Column 1 */}
-          <div className="col-span-1">
-            <h4 className="font-display text-[11px] font-bold mb-6 tracking-widest text-zinc-400">ABOUT US</h4>
-            <ul className="space-y-4 text-[11px] text-gray-300 font-bold tracking-widest">
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">MISSION</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">DEALER PRINCIPAL</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">CONTACT US</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">CONTACT PERSON</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">FACILITIES</Link></li>
-            </ul>
+    <footer className="bg-[#fafafa] text-[#1d1d1f] border-t border-zinc-200/70 relative z-20">
+      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Brand, HQ Contact & Socials */}
+          <div className="lg:col-span-5 space-y-3">
+            <h4 className="font-display text-lg font-semibold tracking-tight text-[#1d1d1f]">
+              {footerCopy.companyTitle}
+            </h4>
+
+            <p className="text-[13px] text-zinc-600 leading-relaxed max-w-md">
+              <span className="font-medium text-[#1d1d1f]">{footerCopy.legalName}</span>
+              {' · '}
+              {footerCopy.addressLine1} {footerCopy.addressLine2}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-[#1d1d1f]">
+              <a
+                href={`mailto:${footerCopy.email}`}
+                className="hover:text-[#e30a1e] transition-colors"
+              >
+                {footerCopy.email}
+              </a>
+              <span className="text-zinc-300" aria-hidden="true">·</span>
+              <a
+                href={`tel:${footerCopy.phone1.replace(/[^+\d]/g, '')}`}
+                className="hover:text-[#e30a1e] transition-colors tabular-nums"
+              >
+                {footerCopy.phone1}
+              </a>
+              <span className="text-zinc-300" aria-hidden="true">·</span>
+              <a
+                href={`tel:${footerCopy.phone2.replace(/[^+\d]/g, '')}`}
+                className="hover:text-[#e30a1e] transition-colors tabular-nums"
+              >
+                {footerCopy.phone2}
+              </a>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+              {socials.map((s) => (
+                <a
+                  key={s.id}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center text-zinc-700 hover:text-[#1d1d1f] transition-colors"
+                  title={s.label}
+                  aria-label={s.label}
+                >
+                  <SocialIcon platform={s.platform} size={20} />
+                </a>
+              ))}
+            </div>
           </div>
 
-          {/* Column 2 */}
-          <div className="col-span-1">
-            <h4 className="font-display text-[11px] font-bold mb-6 tracking-widest text-zinc-400">PRODUCTS</h4>
-            <ul className="space-y-4 text-[11px] text-gray-300 font-bold tracking-widest">
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">GLANZA</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">URBAN CRUISER</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">HYRYDER</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">INNOVA CRYSTA</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">INNOVA HYCROSS</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">HILUX</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">FORTUNER</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">LEGENDER</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">CAMRY HYBRID</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">VELLFIRE</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 3 */}
-          <div className="col-span-1">
-            <h4 className="font-display text-[11px] font-bold mb-6 tracking-widest text-zinc-400">SERVICES</h4>
-            <ul className="space-y-4 text-[11px] text-gray-300 font-bold tracking-widest mb-10">
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">APPLY FOR LOAN</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">APPLY FOR INSURANCE</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">Q SERVICE</Link></li>
-            </ul>
-            <h4 className="font-display text-[11px] font-bold mb-6 tracking-widest text-zinc-400">ONLINE REQUEST</h4>
-            <ul className="space-y-4 text-[11px] text-gray-300 font-bold tracking-widest">
-              <li><button onClick={() => openModal('', 'TEST_DRIVE')} className="hover:text-[#eb0a1e] transition-colors">TEST DRIVE</button></li>
-              <li><button onClick={() => openModal('', 'BROCHURE')} className="hover:text-[#eb0a1e] transition-colors">BROCHURE</button></li>
-            </ul>
-          </div>
-
-          {/* Column 4 */}
-          <div className="col-span-1">
-            <h4 className="font-display text-[11px] font-bold mb-6 tracking-widest text-zinc-400">U-TRUST</h4>
-            <ul className="space-y-4 text-[11px] text-gray-300 font-bold tracking-widest mb-10">
-              <li><Link href="/used-cars" className="hover:text-[#eb0a1e] transition-colors">BUY NOW</Link></li>
-              <li><button onClick={() => openModal('', 'EXCHANGE')} className="hover:text-[#eb0a1e] transition-colors">SELL CAR</button></li>
-              <li><button onClick={() => openModal('', 'EXCHANGE')} className="hover:text-[#eb0a1e] transition-colors">EXCHANGE CAR</button></li>
-            </ul>
-            <ul className="space-y-4 text-[11px] text-gray-300 font-bold tracking-widest">
-              <li><button onClick={() => useLeadStore.getState().openModal('', 'PRICE_LIST')} className="hover:text-[#eb0a1e] transition-colors text-left uppercase">PRICE LIST</button></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">EVENTS</Link></li>
-              <li><Link href="#" className="hover:text-[#eb0a1e] transition-colors">FEEDBACK</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 5 & 6: Contact Info & Socials */}
-          <div className="col-span-2 lg:pl-12 lg:border-l border-zinc-800 flex flex-col justify-between">
+          {/* 3 Clean Non-Redundant Navigation Columns */}
+          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div>
-              <h4 className="font-display text-2xl font-bold mb-8 tracking-tight text-white">NIPPON TOYOTA</h4>
-              
-              <div className="space-y-6 text-xs text-gray-400 font-bold tracking-widest leading-relaxed">
-                <div className="flex items-start group">
-                  <MapPin size={20} className="text-[#eb0a1e] mr-4 shrink-0 mt-1" />
-                  <div>
-                    <strong className="text-white block mb-1">NIPPON MOTOR CORPORATION (P) LTD.</strong>
-                    XIX/9C, NIPPON TOWERS, NH - 544, HMT JUNCTION,<br/>
-                    KALAMASSERY, COCHIN - 683104, KERALA - INDIA<br/>
-                    <a href="mailto:nippon@nippontoyota.com" className="block mt-2 text-white hover:text-[#eb0a1e] transition-colors">NIPPON@NIPPONTOYOTA.COM</a>
-                  </div>
-                </div>
-                
-                <div className="flex items-center group">
-                  <Phone size={20} className="text-[#eb0a1e] mr-4 shrink-0" />
-                  <div className="text-white">
-                    <a href="tel:+914847170000" className="hover:text-[#eb0a1e] transition-colors">+91 48471 70000</a>
-                    <span className="text-zinc-600 mx-3">|</span>
-                    <a href="tel:+919744712345" className="hover:text-[#eb0a1e] transition-colors">+91 97447 12345</a>
-                  </div>
-                </div>
-              </div>
+              <h4 className="text-xs font-semibold mb-3 text-[#1d1d1f]">Explore</h4>
+              <ul className="space-y-2.5 text-[13px] text-zinc-600">
+                <li><Link href="/#vehicles" className="hover:text-[#e30a1e] transition-colors">Model Lineup</Link></li>
+                <li><Link href="/used-cars" className="hover:text-[#e30a1e] transition-colors">Certified Used</Link></li>
+                <li><Link href="/contact" className="hover:text-[#e30a1e] transition-colors">Showrooms</Link></li>
+                <li><Link href="/about" className="hover:text-[#e30a1e] transition-colors">About Us</Link></li>
+              </ul>
             </div>
 
-            {/* Social Links */}
-            <div className="mt-12 pt-12 border-t border-zinc-800">
-              <h4 className="font-display text-[11px] font-bold mb-6 tracking-widest text-zinc-400">CONNECT WITH US</h4>
-              <div className="flex flex-wrap items-center gap-5">
-                {socials.map((s) => (
-                  <a
-                    key={s.id}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center text-zinc-200 hover:text-white hover:scale-110 transition-transform duration-200"
-                    title={s.label}
-                    aria-label={s.label}
-                  >
-                    <SocialIcon platform={s.platform} size={26} />
-                  </a>
-                ))}
-              </div>
+            <div>
+              <h4 className="text-xs font-semibold mb-3 text-[#1d1d1f]">Services</h4>
+              <ul className="space-y-2.5 text-[13px] text-zinc-600">
+                <li><Link href="/service" className="hover:text-[#e30a1e] transition-colors">Toyota Q Service</Link></li>
+                <li><Link href="/service/full-menu" className="hover:text-[#e30a1e] transition-colors">Service Menu</Link></li>
+                <li><Link href="/t-care" className="hover:text-[#e30a1e] transition-colors">T-Care Solutions</Link></li>
+                <li><Link href="/i-connect" className="hover:text-[#e30a1e] transition-colors">Toyota i-Connect</Link></li>
+              </ul>
             </div>
 
+            <div>
+              <h4 className="text-xs font-semibold mb-3 text-[#1d1d1f]">Online</h4>
+              <ul className="space-y-2.5 text-[13px] text-zinc-600">
+                <li>
+                  <button type="button" onClick={() => openModal('', 'TEST_DRIVE')} className="hover:text-[#e30a1e] transition-colors cursor-pointer">
+                    Book Test Drive
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => openModal('', 'PRICE_LIST')} className="hover:text-[#e30a1e] transition-colors cursor-pointer">
+                    On-Road Price Sheet
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => openModal('', 'EXCHANGE')} className="hover:text-[#e30a1e] transition-colors cursor-pointer">
+                    Trade-In Valuation
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => openModal('', 'BROCHURE')} className="hover:text-[#e30a1e] transition-colors cursor-pointer">
+                    Download Brochure
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-zinc-800 py-6 bg-[#111]">
-        <div className="max-w-[1200px] mx-auto px-6 flex justify-center items-center text-[10px] text-gray-500">
-          <div className="flex items-center">
-            <span className="text-white font-display font-bold text-xl tracking-tighter">TOYOTA</span>
-          </div>
+      {/* Slim Bottom Bar */}
+      <div className="border-t border-zinc-200/70 py-4 bg-white">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-zinc-600">
+          <span>{footerCopy.bottomBarText}</span>
+          <span className="text-[#1d1d1f] font-semibold tracking-tight text-sm">TOYOTA</span>
         </div>
       </div>
     </footer>

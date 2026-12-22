@@ -11,17 +11,12 @@ export interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement>
   borderSpotlightColor?: string;
 }
 
-/**
- * Refined Magic UI / Motion-Primitives inspired spotlight surface built on shadcn Card.
- * Tracks pointer coordinates via Framer Motion MotionValues (zero re-renders) to cast
- * a subtle brushed-titanium specular highlight across the border and glass surface.
- */
 export function SpotlightCard({
   children,
   className,
   spotlightSize = 240,
-  spotlightColor = "rgba(255, 255, 255, 0.06)",
-  borderSpotlightColor = "rgba(255, 255, 255, 0.24)",
+  spotlightColor = "rgba(15, 23, 42, 0.035)",
+  borderSpotlightColor = "rgba(227, 10, 30, 0.22)",
   onMouseMove,
   onMouseLeave,
   ...props
@@ -60,19 +55,17 @@ export function SpotlightCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "group relative overflow-hidden border-white/[0.11] bg-zinc-950/60 backdrop-blur-xl transition-colors duration-300",
+        "group relative overflow-hidden border-zinc-200/80 bg-white transition-all duration-300",
         className
       )}
       {...props}
     >
-      {/* Dynamic cursor-tracked surface reflection */}
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{ background: surfaceGlow }}
       />
 
-      {/* Dynamic cursor-tracked hairline border highlight */}
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-px rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"

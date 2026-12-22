@@ -17,9 +17,19 @@ const LOCATIONS = [
 ];
 
 export default function PriceListPipeline() {
-  const { closeModal } = useLeadStore();
-  const [step, setStep] = useState(1);
-  const [selectedCar, setSelectedCar] = useState<any>(null);
+  const { closeModal, prefilledModel } = useLeadStore();
+  const initialCar = prefilledModel
+    ? cars.find((c) => {
+        const needle = prefilledModel.trim().toLowerCase();
+        return (
+          c.name.toLowerCase() === needle ||
+          c.id.toLowerCase() === needle ||
+          c.name.toLowerCase().includes(needle)
+        );
+      }) || null
+    : null;
+  const [step, setStep] = useState(initialCar ? 2 : 1);
+  const [selectedCar, setSelectedCar] = useState<any>(initialCar);
   const [direction, setDirection] = useState(1);
   const [selectedGrade, setSelectedGrade] = useState('');
   const [formData, setFormData] = useState({ name: '', phone: '', location: '' });
@@ -83,7 +93,34 @@ export default function PriceListPipeline() {
 
   const generateVariants = (car: any) => {
     if (!car) return { petrol: [], hybridOrCng: [], type: '' };
-    
+
+    if (Array.isArray(car.variants) && car.variants.length > 0) {
+      const standard: any[] = [];
+      const alt: any[] = [];
+      let altLabel = 'HYBRID';
+
+      car.variants.forEach((v: any, i: number) => {
+        const item = {
+          id: i + 1,
+          grade: v.name,
+          summary: `${v.fuel} · ${v.transmission}`,
+          priceStr: v.price,
+        };
+        if (/hybrid|cng|electric|ev/i.test(v.fuel || '')) {
+          if (/cng/i.test(v.fuel || '')) altLabel = 'CNG';
+          else if (/electric|ev/i.test(v.fuel || '')) altLabel = 'ELECTRIC';
+          alt.push(item);
+        } else {
+          standard.push(item);
+        }
+      });
+
+      if (standard.length === 0 && alt.length > 0) {
+        return { petrol: alt, hybridOrCng: [], type: altLabel };
+      }
+      return { petrol: standard, hybridOrCng: alt, type: altLabel };
+    }
+
     const priceStr = car.stats?.[0]?.value || "";
     const matches = [...priceStr.matchAll(/([\d.]+)/g)];
     let minLakhs = 8.00;

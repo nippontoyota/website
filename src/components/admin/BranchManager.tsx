@@ -193,10 +193,10 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
                 key={c}
                 type="button"
                 onClick={() => setSelectedCity(c)}
-                className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
-                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
+                    ? 'bg-[var(--adm-fg)] text-[var(--adm-surface)] border-transparent shadow-xs'
+                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)] hover:border-[var(--adm-border-strong)]'
                 }`}
               >
                 {c}
@@ -212,7 +212,7 @@ export default function BranchManager({ initialBranches }: BranchManagerProps) {
           <div
             key={b.id}
             onClick={() => openEditModal(b)}
-            className="adm-surface adm-card-interactive rounded-xl p-4 flex flex-col justify-between group"
+            className="adm-surface adm-card-interactive rounded-2xl p-4 flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">

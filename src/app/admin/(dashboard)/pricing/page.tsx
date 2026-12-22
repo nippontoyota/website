@@ -9,7 +9,6 @@ export default async function AdminPricingPage() {
   return (
     <PricingManager
       initialVehicles={store.vehicles}
-      initialRtoConfig={store.rtoConfig!}
     />
   );
 }

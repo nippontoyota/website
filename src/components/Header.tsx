@@ -5,42 +5,50 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { ChevronDown, ChevronRight, Menu, X, Car } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, X, Car, Receipt } from 'lucide-react';
 import { useLeadStore } from '@/store/useLeadStore';
+import { fetchPublicStore, getCachedPublicStore } from '@/lib/publicStoreClient';
+
+interface HeaderAnnouncement {
+  enabled: boolean;
+  text: string;
+  badge?: string;
+  link?: string;
+}
 
 interface HeaderProps {
   className?: string;
+  initialAnnouncement?: HeaderAnnouncement | null;
 }
 
-export default function Header({ className = "" }: HeaderProps) {
+const SERVICE_MENU_ITEMS = [
+  { label: 'Toyota Q Service', desc: 'Express & periodic maintenance', href: '/service' },
+  { label: 'Full Service Menu', desc: 'Transparent service tariff & items', href: '/service/full-menu' },
+  { label: 'T-Care Solutions', desc: 'Extended warranty & roadside care', href: '/t-care' },
+  { label: 'Toyota i-Connect', desc: 'Connected car & remote features', href: '/i-connect' },
+];
+
+export default function Header({ className = "", initialAnnouncement }: HeaderProps) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState<{
-    enabled: boolean;
-    text: string;
-    badge?: string;
-    link?: string;
-  } | null>(null);
+  const [announcement, setAnnouncement] = useState<HeaderAnnouncement | null>(
+    () => initialAnnouncement ?? getCachedPublicStore()?.campaigns?.announcementBar ?? null
+  );
   const { openModal } = useLeadStore();
 
-  const isHome = pathname === '/';
-
-  // Sync with live marketing campaign announcement
   useEffect(() => {
-    fetch('/api/public/store')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.campaigns?.announcementBar) {
-          setAnnouncement(data.campaigns.announcementBar);
-        }
-      })
-      .catch((err) => console.log('Announcement sync error:', err));
-  }, []);
+    if (initialAnnouncement !== undefined) return;
+    fetchPublicStore().then((data) => {
+      if (data?.campaigns?.announcementBar) {
+        setAnnouncement(data.campaigns.announcementBar);
+      }
+    });
+  }, [initialAnnouncement]);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 16);
     };
 
     handleScroll();
@@ -48,167 +56,145 @@ export default function Header({ className = "" }: HeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const getLinkClass = (path: string) => {
-    const isActive = pathname === path;
-    return `flex items-center text-[11px] font-display font-bold tracking-[0.2em] uppercase transition-colors py-2 ${
-      isActive ? 'text-[#eb0a1e]' : 'text-white/80 hover:text-white'
+  const isNavActive = (path: string) => {
+    if (path === '/#vehicles') return pathname === '/' || pathname.startsWith('/vehicles');
+    if (path === '/service') {
+      return ['/service', '/service/full-menu', '/t-care', '/i-connect'].includes(pathname);
+    }
+    return pathname === path;
+  };
+
+  const navLinkClass = (path: string) => {
+    const active = isNavActive(path);
+    return `inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-[13.5px] font-semibold transition-colors ${
+      active
+        ? 'bg-[#f4f4f6] text-[#111827]'
+        : 'text-zinc-800 hover:bg-[#f4f4f6]/80 hover:text-[#111827]'
     }`;
   };
 
-  const moreDropdownItems = [
-    { label: 'Apply for Loan', href: '/loan' },
-    { label: 'Apply for Insurance', href: '/insurance' },
-    { label: 'Promotions', href: '/promotions', hasSub: true },
-    { label: 'Whats New', href: '/whats-new' },
-    { label: 'Feedback', href: '/feedback' },
-    { label: 'Testimonials', href: '/testimonials' },
-    { label: 'Events', href: '/events' },
-    { label: 'Driving School', href: '/driving-school' },
-    { label: 'Certified Used Cars', href: '/used-cars' },
-    { label: 'Careers', href: '/careers' },
-    { label: 'Toyota India', href: '/toyota-india' },
-  ];
-
   return (
     <header
-      className={`w-full z-50 transition-all duration-300 ${
-        isHome
-          ? `fixed top-0 left-0 right-0 ${
-              isScrolled
-                ? 'bg-[#050505]/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.85)] py-3 sm:py-3.5'
-                : 'bg-transparent py-4 sm:py-5'
-            }`
-          : 'sticky top-0 bg-[#050505]/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.85)] py-3.5 sm:py-4'
+      className={`sticky top-0 w-full z-50 transition-all duration-200 ${
+        isScrolled
+          ? 'bg-white/98 backdrop-blur-xl border-b border-zinc-200/90 shadow-[0_6px_24px_rgba(15,23,42,0.06)] py-2.5'
+          : 'bg-white/95 backdrop-blur-xl border-b border-zinc-200/70 py-3'
       } ${className}`}
     >
       {announcement?.enabled && (
-        <div className="w-full bg-[#eb0a1e] text-white py-1 px-4 mb-2 text-center text-[10px] font-display font-medium tracking-wider flex items-center justify-center gap-2 shadow-sm">
+        <div className="w-full bg-[#e30a1e] text-white py-1.5 px-4 mb-2 text-center text-xs font-medium flex items-center justify-center gap-2">
           {announcement.badge && (
-            <span className="px-1.5 py-0.5 bg-black/30 font-bold uppercase text-[8px] tracking-widest">
+            <span className="px-2 py-0.5 rounded-md bg-white/20 font-semibold text-[10px] tracking-wide">
               {announcement.badge}
             </span>
           )}
           <span>{announcement.text}</span>
           {announcement.link && (
-            <Link href={announcement.link} className="underline font-bold ml-1 hover:text-white/80">
+            <Link href={announcement.link} className="underline underline-offset-2 font-semibold ml-1 hover:text-white/85">
               Details →
             </Link>
           )}
         </div>
       )}
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex justify-between items-center w-full">
-        {/* Left: Brand Logo */}
-        <Link href="/" className="group flex items-center gap-3">
+
+      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center w-full gap-4">
+        {/* Left: Crisp Brand Lockup */}
+        <Link href="/" className="group flex items-center gap-2.5 shrink-0">
           <Image
             src="/nippon-toyota.png"
             alt="Toyota Logo"
             width={180}
             height={36}
-            className="object-contain h-7 sm:h-8 w-auto brightness-0 invert opacity-95 group-hover:opacity-100 transition-opacity"
+            className="object-contain h-7 w-auto"
             style={{ width: "auto" }}
             priority
           />
-          <span className="font-display font-black text-base sm:text-lg tracking-tight text-white group-hover:text-white transition-colors">
-            NIPPON TOYOTA
+          <span className="font-display font-bold text-[16px] sm:text-[17px] tracking-tight text-[#111827]">
+            Nippon Toyota
           </span>
         </Link>
 
-        {/* Center: Navigation Links */}
-        <nav className="hidden lg:flex items-center space-x-7 xl:space-x-9">
-          {/* Service Dropdown */}
-          <div className="relative group/service py-2">
-            <Link href="/service" className={getLinkClass('/service')}>
-              SERVICE
+        {/* Center: Clean High-Visibility Navigation */}
+        <nav className="hidden lg:flex items-center gap-1">
+          <Link href="/#vehicles" className={navLinkClass('/#vehicles')}>
+            Lineup
+          </Link>
+
+          {/* Services Dropdown */}
+          <div className="relative group/service">
+            <Link href="/service" className={navLinkClass('/service')}>
+              <span>Services</span>
               <ChevronDown
-                size={13}
-                strokeWidth={2.5}
-                className="ml-1 text-white/50 group-hover/service:text-[#eb0a1e] transition-transform duration-300 group-hover/service:-rotate-180"
+                size={14}
+                strokeWidth={2}
+                className="text-zinc-600 group-hover/service:text-[#e30a1e] transition-transform duration-200 group-hover/service:-rotate-180"
               />
             </Link>
 
-            <div className="absolute top-full left-0 pt-2 opacity-0 pointer-events-none group-hover/service:opacity-100 group-hover/service:pointer-events-auto transition-all duration-200 z-50 transform translate-y-1 group-hover/service:translate-y-0">
-              <div className="bg-[#0c0c0c]/98 backdrop-blur-2xl shadow-[0_15px_40px_rgba(0,0,0,0.85)] p-2 w-[220px] border border-white/15 flex flex-col font-sans">
-                <Link
-                  href="/service"
-                  className="w-full px-4 py-2.5 text-xs font-display font-semibold tracking-wider uppercase text-white/80 hover:text-white hover:bg-white/10 transition-all flex justify-between items-center"
-                >
-                  Service Corner
-                </Link>
-                <Link
-                  href="/i-connect"
-                  className="w-full px-4 py-2.5 text-xs font-display font-semibold tracking-wider uppercase text-white/80 hover:text-white hover:bg-white/10 transition-all flex justify-between items-center"
-                >
-                  Toyota i-Connect
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <Link href="/t-care" className={getLinkClass('/t-care')}>
-            T-CARE
-          </Link>
-          <Link href="/used-cars" className={getLinkClass('/used-cars')}>
-            USED CARS
-          </Link>
-          <Link href="/about" className={getLinkClass('/about')}>
-            ABOUT US
-          </Link>
-          <Link href="/contact" className={getLinkClass('/contact')}>
-            CONTACT US
-          </Link>
-
-          {/* More Dropdown */}
-          <div className="relative group/more py-2">
-            <div className={`cursor-pointer ${getLinkClass('/more')}`}>
-              MORE
-              <ChevronDown
-                size={13}
-                strokeWidth={2.5}
-                className="ml-1 text-white/50 group-hover/more:text-[#eb0a1e] transition-transform duration-300 group-hover/more:-rotate-180"
-              />
-            </div>
-
-            <div className="absolute top-full right-0 pt-2 opacity-0 pointer-events-none group-hover/more:opacity-100 group-hover/more:pointer-events-auto transition-all duration-200 z-50 transform translate-y-1 group-hover/more:translate-y-0">
-              <div className="bg-[#0c0c0c]/98 backdrop-blur-2xl shadow-[0_15px_40px_rgba(0,0,0,0.85)] p-2 w-[240px] border border-white/15 flex flex-col font-sans">
-                {moreDropdownItems.map((item, idx) => (
+            <div className="absolute top-full left-0 pt-2 opacity-0 pointer-events-none group-hover/service:opacity-100 group-hover/service:pointer-events-auto transition-all duration-150 z-50 translate-y-1 group-hover/service:translate-y-0">
+              <div className="bg-white shadow-[0_18px_42px_rgba(15,23,42,0.12)] ring-1 ring-black/[0.07] rounded-2xl p-2 w-[260px] flex flex-col gap-0.5">
+                {SERVICE_MENU_ITEMS.map((item) => (
                   <Link
-                    key={idx}
+                    key={item.href}
                     href={item.href}
-                    className="w-full px-4 py-2 text-xs font-display font-semibold tracking-wider uppercase text-white/80 hover:text-white hover:bg-white/10 transition-all flex justify-between items-center group/item"
+                    className="w-full px-3.5 py-2.5 rounded-xl hover:bg-[#f4f4f6] transition-colors flex flex-col"
                   >
-                    <span>{item.label}</span>
-                    {item.hasSub && (
-                      <ChevronRight size={13} className="text-white/40 group-hover/item:text-white transition-colors" />
-                    )}
+                    <span className="text-[13px] font-semibold text-[#111827]">
+                      {item.label}
+                    </span>
+                    <span className="text-[11px] font-medium text-zinc-600">
+                      {item.desc}
+                    </span>
                   </Link>
                 ))}
               </div>
             </div>
           </div>
+
+          <Link href="/used-cars" className={navLinkClass('/used-cars')}>
+            Used Cars
+          </Link>
+          <Link href="/about" className={navLinkClass('/about')}>
+            About
+          </Link>
+          <Link href="/contact" className={navLinkClass('/contact')}>
+            Contact
+          </Link>
         </nav>
 
-        {/* Right: Quick Action CTA & Mobile Hamburger */}
-        <div className="flex items-center gap-3">
+        {/* Right: Quick Utility + Primary CTA */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
-            onClick={() => openModal('', 'TEST_DRIVE')}
-            className="hidden md:inline-flex items-center gap-2 px-4 py-2 bg-[#eb0a1e] hover:bg-[#c90013] text-white text-[10px] font-display font-bold tracking-[0.2em] uppercase transition-all duration-300 shadow-[0_0_20px_rgba(235,10,30,0.35)]"
+            type="button"
+            onClick={() => openModal('', 'PRICE_LIST')}
+            className="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f4f4f6] hover:bg-[#e8e8ec] text-zinc-900 text-[13px] font-semibold transition-colors cursor-pointer"
           >
-            <Car size={13} strokeWidth={2} />
-            <span>TEST DRIVE</span>
+            <Receipt size={14} strokeWidth={2} className="text-zinc-700" />
+            <span>Price Sheet</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openModal('', 'TEST_DRIVE')}
+            className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#e30a1e] hover:bg-[#c80819] text-white text-[13px] font-semibold transition-colors shadow-[0_6px_16px_-4px_rgba(227,10,30,0.38)] cursor-pointer"
+          >
+            <Car size={14} strokeWidth={2} />
+            <span>Test Drive</span>
           </button>
 
           {/* Mobile Menu Button */}
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-white/80 hover:text-white transition-colors relative z-[60]"
+            className="lg:hidden p-2 rounded-xl bg-[#f4f4f6] text-zinc-900 hover:bg-[#e8e8ec] transition-colors relative z-[60] cursor-pointer"
             aria-label="Toggle menu"
           >
-            {isMobileMenuOpen ? <X size={24} strokeWidth={1.75} /> : <Menu size={24} strokeWidth={1.75} />}
+            {isMobileMenuOpen ? <X size={22} strokeWidth={2} /> : <Menu size={22} strokeWidth={2} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer (Luxury Dark Theme) */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -216,75 +202,84 @@ export default function Header({ className = "" }: HeaderProps) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="fixed inset-0 z-50 bg-[#080808]/98 backdrop-blur-2xl h-[100dvh] w-full flex flex-col pt-24 pb-8 px-8 overflow-y-auto border-l border-white/10 text-white"
+            className="fixed inset-0 z-50 bg-white h-[100dvh] w-full flex flex-col pt-20 pb-8 px-6 overflow-y-auto border-l border-zinc-200 text-[#111827]"
           >
-            <nav className="flex flex-col space-y-5 text-base font-display font-bold tracking-[0.2em] uppercase">
+            <nav className="flex flex-col space-y-1.5">
               <Link
-                href="/service"
+                href="/#vehicles"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={getLinkClass('/service')}
+                className="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold text-[#111827] hover:bg-[#f4f4f6]"
               >
-                SERVICE
-              </Link>
-              <Link
-                href="/t-care"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={getLinkClass('/t-care')}
-              >
-                T-CARE
+                <span>Toyota Lineup</span>
+                <ChevronRight size={16} className="text-zinc-600" />
               </Link>
               <Link
                 href="/used-cars"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={getLinkClass('/used-cars')}
+                className="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold text-[#111827] hover:bg-[#f4f4f6]"
               >
-                USED CARS
+                <span>Certified Used Cars</span>
+                <ChevronRight size={16} className="text-zinc-600" />
               </Link>
               <Link
                 href="/about"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={getLinkClass('/about')}
+                className="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold text-[#111827] hover:bg-[#f4f4f6]"
               >
-                ABOUT US
+                <span>About Us</span>
+                <ChevronRight size={16} className="text-zinc-600" />
               </Link>
               <Link
                 href="/contact"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={getLinkClass('/contact')}
+                className="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold text-[#111827] hover:bg-[#f4f4f6]"
               >
-                CONTACT US
+                <span>Contact &amp; Showrooms</span>
+                <ChevronRight size={16} className="text-zinc-600" />
               </Link>
 
-              <div className="pt-6 mt-4 border-t border-white/10">
-                <span className="text-white/40 text-[10px] font-bold tracking-[0.25em] uppercase block mb-3 font-display">
-                  MORE OPTIONS
+              <div className="pt-4 mt-3 border-t border-zinc-100">
+                <span className="px-3.5 text-zinc-600 text-xs font-semibold block mb-2">
+                  Ownership &amp; Services
                 </span>
-                <div className="flex flex-col space-y-3 font-sans text-sm tracking-normal normal-case">
-                  {moreDropdownItems.map((item, idx) => (
+                <div className="flex flex-col space-y-1">
+                  {SERVICE_MENU_ITEMS.map((item) => (
                     <Link
-                      key={idx}
+                      key={item.href}
                       href={item.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-white/70 hover:text-white transition-colors flex items-center justify-between py-1"
+                      className="px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-800 hover:bg-[#f4f4f6] flex items-center justify-between"
                     >
                       <span>{item.label}</span>
-                      <ChevronRight size={14} className="text-white/30" />
+                      <ChevronRight size={14} className="text-zinc-500" />
                     </Link>
                   ))}
                 </div>
               </div>
             </nav>
 
-            <div className="mt-auto pt-8">
+            <div className="mt-auto pt-6 space-y-2.5">
               <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  openModal('', 'PRICE_LIST');
+                }}
+                className="w-full flex justify-center items-center gap-2 py-3 rounded-xl bg-[#f4f4f6] hover:bg-[#eaecef] text-[#111827] font-semibold text-sm transition-colors cursor-pointer"
+              >
+                <Receipt size={16} />
+                <span>On-Road Price Sheet</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   openModal('', 'TEST_DRIVE');
                 }}
-                className="w-full flex justify-center items-center gap-2 py-4 bg-[#eb0a1e] hover:bg-[#c90013] text-white font-display font-bold tracking-[0.2em] text-xs uppercase transition-colors shadow-lg"
+                className="w-full flex justify-center items-center gap-2 py-3.5 rounded-xl bg-[#e30a1e] hover:bg-[#c80819] text-white font-semibold text-sm transition-colors shadow-lg cursor-pointer"
               >
                 <Car size={16} />
-                BOOK TEST DRIVE
+                <span>Book Test Drive</span>
               </button>
             </div>
           </motion.div>

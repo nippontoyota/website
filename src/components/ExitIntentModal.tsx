@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
 import { useLeadStore } from '@/store/useLeadStore';
+import { fetchPublicStore, getCachedPublicStore } from '@/lib/publicStoreClient';
 
 const POPULAR_MODELS = [
   "Innova Hycross",
@@ -26,26 +27,25 @@ export default function ExitIntentModal() {
   const [selectedModel, setSelectedModel] = useState('Innova Hycross');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
-  const [offerConfig, setOfferConfig] = useState({
-    enabled: true,
-    headline: 'BEFORE YOU GO.',
-    subheadline: 'Get the official 2026 Kerala on-road price breakdown, waiting periods, and current showroom exchange bonuses sent directly to your phone.',
-    voucherAmount: '₹25,000',
-    perkDetails: ['Applicable on All 2026 Toyota Bookings', 'Instant WhatsApp Voucher Delivery', 'Valid at Kochi, Trivandrum & Thrissur Showrooms'],
-  });
+  const [offerConfig, setOfferConfig] = useState(() => (
+    getCachedPublicStore()?.campaigns?.exitIntentOffer ?? {
+      enabled: true,
+      headline: 'BEFORE YOU GO.',
+      subheadline: 'Get the official 2026 Kerala on-road price breakdown, waiting periods, and current showroom exchange bonuses sent directly to your phone.',
+      voucherAmount: '₹25,000',
+      perkDetails: ['Applicable on All 2026 Toyota Bookings', 'Instant WhatsApp Voucher Delivery', 'Valid at Kochi, Trivandrum & Thrissur Showrooms'],
+    }
+  ));
 
   const { isOpen: isGlobalLeadOpen, openModal } = useLeadStore();
 
   // Sync with Admin Campaign settings
   useEffect(() => {
-    fetch('/api/public/store')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.campaigns?.exitIntentOffer) {
-          setOfferConfig(data.campaigns.exitIntentOffer);
-        }
-      })
-      .catch((err) => console.log('Exit offer sync error:', err));
+    fetchPublicStore().then((data) => {
+      if (data?.campaigns?.exitIntentOffer) {
+        setOfferConfig(data.campaigns.exitIntentOffer);
+      }
+    });
   }, []);
 
   const handleClose = useCallback(() => {

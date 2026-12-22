@@ -4,32 +4,66 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { ChevronLeft, X, Download } from 'lucide-react';
 import { useLeadStore } from '@/store/useLeadStore';
+import { fetchPublicStore, getCachedPublicStore } from '@/lib/publicStoreClient';
 import { cars } from './Vehicles';
 
+function findMatchingBrochureCar(list: any[], modelName?: string) {
+  if (!modelName) return null;
+  const needle = modelName.trim().toLowerCase();
+  return (
+    list.find(
+      (c) =>
+        c.name?.toLowerCase() === needle ||
+        c.id?.toLowerCase() === needle ||
+        c.name?.toLowerCase().includes(needle)
+    ) || null
+  );
+}
+
 export default function BrochurePipeline() {
-  const { closeModal } = useLeadStore();
-  const [step, setStep] = useState(1);
-  const [carList, setCarList] = useState<any[]>(cars);
-  const [selectedCar, setSelectedCar] = useState<any>(null);
+  const { closeModal, prefilledModel } = useLeadStore();
+
+  const [carList, setCarList] = useState<any[]>(() => {
+    const cached = getCachedPublicStore();
+    if (cached && Array.isArray(cached.vehicles) && cached.vehicles.length > 0) {
+      return cached.vehicles.map((v) => ({
+        id: v.slug || v.id,
+        name: v.name.toUpperCase(),
+        image: v.image || '/hycross.png',
+        brochureUrl: v.brochureUrl || `/brochures/${v.slug}.pdf`,
+      }));
+    }
+    return cars;
+  });
+  const [selectedCar, setSelectedCar] = useState<any>(() =>
+    findMatchingBrochureCar(carList, prefilledModel)
+  );
+  const [step, setStep] = useState<number>(() =>
+    findMatchingBrochureCar(carList, prefilledModel) ? 2 : 1
+  );
   const [direction, setDirection] = useState(1);
 
   // Sync with live brochure links configured in Admin
   useEffect(() => {
-    fetch('/api/public/store')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && Array.isArray(data.vehicles) && data.vehicles.length > 0) {
-          const mapped = data.vehicles.map((v: any) => ({
-            id: v.slug || v.id,
-            name: v.name.toUpperCase(),
-            image: v.image || '/hycross.png',
-            brochureUrl: v.brochureUrl || `/brochures/${v.slug}.pdf`,
-          }));
-          setCarList(mapped);
-        }
-      })
-      .catch((err) => console.log('Brochure pipeline sync error:', err));
-  }, []);
+    fetchPublicStore().then((data) => {
+      if (data && Array.isArray(data.vehicles) && data.vehicles.length > 0) {
+        const mapped = data.vehicles.map((v) => ({
+          id: v.slug || v.id,
+          name: v.name.toUpperCase(),
+          image: v.image || '/hycross.png',
+          brochureUrl: v.brochureUrl || `/brochures/${v.slug}.pdf`,
+        }));
+        setCarList(mapped);
+        setSelectedCar((prev: any) => {
+          const targetId = prev?.id;
+          if (targetId) {
+            return mapped.find((m) => m.id === targetId) || prev;
+          }
+          return findMatchingBrochureCar(mapped, prefilledModel);
+        });
+      }
+    });
+  }, [prefilledModel]);
 
   const variants = {
     enter: (direction: number) => ({

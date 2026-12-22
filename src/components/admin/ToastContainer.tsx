@@ -54,8 +54,8 @@ function ToastCard({
     },
     info: {
       icon: Info,
-      iconColor: isLight ? 'text-slate-600' : 'text-zinc-300',
-      badgeBg: isLight ? 'bg-slate-100' : 'bg-white/10',
+      iconColor: isLight ? 'text-zinc-700' : 'text-zinc-300',
+      badgeBg: isLight ? 'bg-zinc-100' : 'bg-white/10',
     },
   }[toast.type];
 
@@ -68,10 +68,10 @@ function ToastCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.96, transition: { duration: 0.15 } }}
       transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-      className={`pointer-events-auto rounded-xl border flex items-center gap-3 p-3.5 shadow-lg ${
+      className={`pointer-events-auto rounded-2xl border flex items-center gap-3 p-3.5 shadow-lg ${
         isLight
-          ? 'bg-white text-slate-900 border-slate-200'
-          : 'bg-[#141418] text-zinc-100 border-white/15'
+          ? 'bg-white text-[#18181b] border-zinc-200'
+          : 'bg-[#16161a] text-zinc-100 border-white/15'
       }`}
       role="alert"
     >
@@ -84,8 +84,8 @@ function ToastCard({
       <button
         type="button"
         onClick={onDismiss}
-        className={`p-1 rounded-md transition-colors cursor-pointer ${
-          isLight ? 'text-slate-400 hover:text-slate-700' : 'text-zinc-500 hover:text-white'
+        className={`p-1 rounded-lg transition-colors cursor-pointer ${
+          isLight ? 'text-zinc-400 hover:text-[#18181b]' : 'text-zinc-500 hover:text-white'
         }`}
         aria-label="Dismiss notification"
       >

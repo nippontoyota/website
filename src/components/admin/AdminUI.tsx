@@ -15,7 +15,7 @@ export function AdminPageHeader({ title, description, actions }: AdminPageHeader
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[var(--adm-border)]">
       <div>
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--adm-fg)]">
+        <h1 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--adm-fg)]">
           {title}
         </h1>
         {description && (
@@ -37,7 +37,7 @@ export function AdminButton({
 }) {
   const styles = {
     primary:
-      'bg-[#eb0a1e] hover:bg-[#d1081a] text-white border border-transparent shadow-xs disabled:opacity-50',
+      'bg-[#e30a1e] hover:bg-[#c80819] text-white border border-transparent shadow-xs disabled:opacity-50',
     secondary:
       'bg-[var(--adm-surface)] hover:bg-[var(--adm-hover)] text-[var(--adm-fg)] border border-[var(--adm-border-strong)] disabled:opacity-50',
     ghost:
@@ -51,7 +51,7 @@ export function AdminButton({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed',
         styles[variant],
         className
       )}
@@ -82,7 +82,7 @@ export function AdminBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px] font-medium',
         tones[tone],
         className
       )}
@@ -194,7 +194,7 @@ export function AdminSelect({
         aria-expanded={open}
         className={cn(
           variant === 'pill'
-            ? `inline-flex items-center justify-between gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer transition-opacity hover:opacity-90 ${pillToneClass}`
+            ? `inline-flex items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer transition-opacity hover:opacity-90 ${pillToneClass}`
             : 'adm-input flex items-center justify-between gap-2 px-3 py-2 text-sm text-left cursor-pointer',
           className
         )}
@@ -202,7 +202,7 @@ export function AdminSelect({
         <span className="inline-flex items-center gap-1.5 truncate">
           {selected?.dotColor && (
             <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
+              className="w-1.5 h-1.5 rounded-[2px] shrink-0"
               style={{ backgroundColor: selected.dotColor }}
             />
           )}
@@ -248,14 +248,14 @@ export function AdminSelect({
                   className={cn(
                     'w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs sm:text-sm transition-colors cursor-pointer',
                     isSelected
-                      ? 'font-semibold bg-[var(--adm-nav-active-bg)] text-[var(--adm-nav-active-fg)]'
+                      ? 'font-semibold bg-[var(--adm-hover)] text-[var(--adm-fg)]'
                       : 'text-[var(--adm-fg)] hover:bg-[var(--adm-hover)]'
                   )}
                 >
                   <span className="inline-flex items-center gap-2 truncate">
                     {opt.dotColor && (
                       <span
-                        className="w-2 h-2 rounded-full shrink-0"
+                        className="w-2 h-2 rounded-[3px] shrink-0"
                         style={{ backgroundColor: opt.dotColor }}
                       />
                     )}

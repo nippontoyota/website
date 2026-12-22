@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Megaphone,
   Gift,
@@ -156,31 +157,45 @@ export default function CampaignManager({
         }
       />
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[var(--adm-border)] overflow-x-auto">
+      {/* Segmented Tabs */}
+      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl p-1 adm-surface-muted">
         <button
           type="button"
           onClick={() => setActiveTab('hero')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+          className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'hero'
-              ? 'border-[#eb0a1e] text-[#eb0a1e]'
-              : 'border-transparent text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
+              ? 'text-[var(--adm-fg)] font-semibold'
+              : 'text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
           }`}
         >
-          <LayoutGrid size={15} />
+          {activeTab === 'hero' && (
+            <motion.span
+              layoutId="campaigns-tabs-pill"
+              transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+              className="absolute inset-0 -z-10 rounded-lg bg-[var(--adm-surface)] shadow-xs border border-[var(--adm-border)]"
+            />
+          )}
+          <LayoutGrid size={14} />
           <span>Hero Cards (4)</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('announcement')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+          className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'announcement'
-              ? 'border-[#eb0a1e] text-[#eb0a1e]'
-              : 'border-transparent text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
+              ? 'text-[var(--adm-fg)] font-semibold'
+              : 'text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
           }`}
         >
-          <Megaphone size={15} />
+          {activeTab === 'announcement' && (
+            <motion.span
+              layoutId="campaigns-tabs-pill"
+              transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+              className="absolute inset-0 -z-10 rounded-lg bg-[var(--adm-surface)] shadow-xs border border-[var(--adm-border)]"
+            />
+          )}
+          <Megaphone size={14} />
           <span>Top Announcement</span>
           <AdminBadge tone={campaigns.announcementBar.enabled ? 'success' : 'neutral'}>
             {campaigns.announcementBar.enabled ? 'Live' : 'Off'}
@@ -190,13 +205,20 @@ export default function CampaignManager({
         <button
           type="button"
           onClick={() => setActiveTab('exit')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+          className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'exit'
-              ? 'border-[#eb0a1e] text-[#eb0a1e]'
-              : 'border-transparent text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
+              ? 'text-[var(--adm-fg)] font-semibold'
+              : 'text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
           }`}
         >
-          <Gift size={15} />
+          {activeTab === 'exit' && (
+            <motion.span
+              layoutId="campaigns-tabs-pill"
+              transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+              className="absolute inset-0 -z-10 rounded-lg bg-[var(--adm-surface)] shadow-xs border border-[var(--adm-border)]"
+            />
+          )}
+          <Gift size={14} />
           <span>Exit Offer Popup</span>
           <AdminBadge tone={campaigns.exitIntentOffer.enabled ? 'success' : 'neutral'}>
             {campaigns.exitIntentOffer.enabled ? 'Live' : 'Off'}
@@ -217,14 +239,14 @@ export default function CampaignManager({
                   key={card.id}
                   type="button"
                   onClick={() => setEditingCardId(card.id)}
-                  className={`w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                  className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                     isSelected
-                      ? 'border-[#eb0a1e] bg-[var(--adm-nav-active-bg)]'
+                      ? 'border-[var(--adm-fg)] bg-[var(--adm-surface)] ring-1 ring-[var(--adm-fg)]/12 shadow-xs'
                       : 'adm-surface hover:border-[var(--adm-border-strong)]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg adm-surface-muted flex items-center justify-center text-[#eb0a1e] shrink-0">
+                    <div className="w-9 h-9 rounded-xl adm-surface-muted flex items-center justify-center text-[var(--adm-fg)] shrink-0">
                       <Icon size={17} />
                     </div>
                     <div className="min-w-0">
@@ -322,20 +344,20 @@ export default function CampaignManager({
             </div>
 
             {/* Live Card Preview */}
-            <div className="adm-surface-muted rounded-xl p-5">
+            <div className="adm-surface-muted rounded-2xl p-5">
               <span className="text-xs font-medium text-[var(--adm-fg-subtle)] block mb-3">
-                Homepage Card Preview
+                Homepage Strip Preview
               </span>
-              <div className="max-w-xs rounded-2xl bg-zinc-950 text-white p-5 border border-white/15">
-                <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-white/50 mb-3">
-                  <IconComponent size={16} className="text-white/80" />
+              <div className="max-w-xs rounded-2xl bg-white text-[#18181b] p-5 border border-zinc-200/90 shadow-xs">
+                <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-500 mb-2.5">
+                  <IconComponent size={16} className={currentCard.intent === 'TEST_DRIVE' ? 'text-[#e30a1e]' : 'text-zinc-700'} />
                   <span>{currentCard.tag}</span>
                 </div>
-                <div className="text-base font-semibold tracking-tight">{currentCard.title}</div>
-                <p className="text-xs text-white/60 mt-1.5 line-clamp-2">{currentCard.description}</p>
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/80">
+                <div className="text-base font-semibold tracking-tight text-[#18181b]">{currentCard.title}</div>
+                <p className="text-xs text-zinc-600 mt-1 line-clamp-2 leading-relaxed">{currentCard.description}</p>
+                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#18181b]">
                   <span>{currentCard.cta}</span>
-                  <ArrowRight size={13} className="text-[#eb0a1e]" />
+                  <ArrowRight size={13} className="text-[#e30a1e]" />
                 </div>
               </div>
             </div>
@@ -540,16 +562,16 @@ export default function CampaignManager({
             </div>
           </div>
 
-          <div className="lg:col-span-5 adm-surface-muted rounded-xl p-5 space-y-3">
+          <div className="lg:col-span-5 adm-surface-muted rounded-2xl p-5 space-y-3">
             <span className="text-xs font-medium text-[var(--adm-fg-subtle)] block">
               Popup Preview ({campaigns.exitIntentOffer.enabled ? 'Active' : 'Hidden'})
             </span>
-            <div className="rounded-xl bg-zinc-950 text-white p-5 border border-white/15 space-y-2">
-              <span className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#eb0a1e]">
+            <div className="rounded-2xl bg-[#16161a] text-white p-5 border border-zinc-800 space-y-2">
+              <span className="inline-block rounded-lg px-2.5 py-0.5 text-[11px] font-semibold bg-[#e30a1e]">
                 {campaigns.exitIntentOffer.voucherAmount}
               </span>
               <h3 className="text-base font-semibold">{campaigns.exitIntentOffer.headline}</h3>
-              <p className="text-xs text-white/65">{campaigns.exitIntentOffer.subheadline}</p>
+              <p className="text-xs text-zinc-300">{campaigns.exitIntentOffer.subheadline}</p>
             </div>
           </div>
         </div>

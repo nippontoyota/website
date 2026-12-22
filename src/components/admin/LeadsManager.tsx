@@ -226,9 +226,9 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
         <button
           type="button"
           onClick={() => setSelectedStatus(selectedStatus === 'NEW' ? 'ALL' : 'NEW')}
-          className={`adm-surface rounded-xl px-4 py-3.5 text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+          className={`adm-surface rounded-2xl px-4 py-3.5 text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
             selectedStatus === 'NEW'
-              ? 'border-[#eb0a1e]/40 ring-1 ring-[#eb0a1e]/20'
+              ? 'border-[var(--adm-fg)] ring-1 ring-[var(--adm-fg)]/15'
               : 'hover:border-[var(--adm-border-strong)]'
           }`}
         >
@@ -248,7 +248,7 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
           <>
             <Link
               href="/team-portal/vehicles"
-              className="adm-surface rounded-xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
+              className="adm-surface rounded-2xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <div className="text-xs font-medium text-[var(--adm-fg-muted)]">Vehicles Live</div>
@@ -266,7 +266,7 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
 
             <Link
               href="/team-portal/brochures"
-              className="adm-surface rounded-xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
+              className="adm-surface rounded-2xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <div className="text-xs font-medium text-[var(--adm-fg-muted)]">
@@ -286,7 +286,7 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
 
             <Link
               href="/team-portal/branches"
-              className="adm-surface rounded-xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
+              className="adm-surface rounded-2xl px-4 py-3.5 hover:border-[var(--adm-border-strong)] transition-all flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <div className="text-xs font-medium text-[var(--adm-fg-muted)]">Branches</div>
@@ -336,10 +336,10 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
                 key={t.key}
                 type="button"
                 onClick={() => setSelectedType(t.key)}
-                className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
-                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
+                    ? 'bg-[var(--adm-fg)] text-[var(--adm-surface)] border-transparent shadow-xs'
+                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)] hover:border-[var(--adm-border-strong)]'
                 }`}
               >
                 {t.label}
@@ -350,7 +350,7 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
       </div>
 
       {/* Full-Width Leads Table */}
-      <div className="adm-surface rounded-xl overflow-hidden">
+      <div className="adm-surface rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-center text-sm border-collapse">
             <thead>
@@ -415,7 +415,7 @@ export default function LeadsManager({ initialLeads, summaryStats }: LeadsManage
                       {hasValidPhone ? (
                         <a
                           href={`tel:${lead.phone}`}
-                          className="text-sm font-medium text-[var(--adm-fg)] hover:text-[#eb0a1e] inline-flex items-center justify-center gap-1.5 tabular-nums transition-colors"
+                          className="text-sm font-medium text-[var(--adm-fg)] hover:text-[#e30a1e] inline-flex items-center justify-center gap-1.5 tabular-nums transition-colors"
                         >
                           <Phone size={12} className="text-[var(--adm-fg-muted)]" />
                           <span>{lead.phone}</span>

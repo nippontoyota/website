@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Upload,
   Plus,
@@ -326,25 +327,34 @@ export default function VehicleEditorModal({
       onClose={onClose}
       maxWidth="max-w-3xl"
     >
-      {/* Tabs */}
-      <div className="flex items-center gap-1 px-6 pt-3 border-b border-[var(--adm-border)] overflow-x-auto">
-        {TABS.map((t) => {
-          const isActive = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`px-3.5 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-                isActive
-                  ? 'border-[#eb0a1e] text-[#eb0a1e]'
-                  : 'border-transparent text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
-              }`}
-            >
-              {t.label}
-            </button>
-          );
-        })}
+      {/* Segmented Tabs */}
+      <div className="px-6 pt-3">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl p-1 adm-surface-muted">
+          {TABS.map((t) => {
+            const isActive = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={`relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'text-[var(--adm-fg)] font-semibold'
+                    : 'text-[var(--adm-fg-muted)] hover:text-[var(--adm-fg)]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="vehicle-editor-tabs"
+                    transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                    className="absolute inset-0 -z-10 rounded-lg bg-[var(--adm-surface)] shadow-xs border border-[var(--adm-border)]"
+                  />
+                )}
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <form onSubmit={handleSave} className="p-6 space-y-5">

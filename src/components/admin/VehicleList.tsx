@@ -181,10 +181,10 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#eb0a1e] text-white border-[#eb0a1e]'
-                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)]'
+                    ? 'bg-[var(--adm-fg)] text-[var(--adm-surface)] border-transparent shadow-xs'
+                    : 'bg-[var(--adm-surface)] text-[var(--adm-fg-muted)] border-[var(--adm-border)] hover:text-[var(--adm-fg)] hover:border-[var(--adm-border-strong)]'
                 }`}
               >
                 {cat}
@@ -200,7 +200,7 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
           <div
             key={v.id}
             onClick={() => handleEdit(v)}
-            className="adm-surface adm-card-interactive rounded-xl p-4 flex flex-col justify-between group"
+            className="adm-surface adm-card-interactive rounded-2xl p-4 flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -223,14 +223,14 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
                 </button>
               </div>
 
-              <div className="adm-surface-muted w-full h-28 rounded-lg relative mb-3 flex items-center justify-center overflow-hidden">
+              <div className="adm-surface-muted w-full h-28 rounded-xl relative mb-3 flex items-center justify-center overflow-hidden">
                 {v.image ? (
                   <Image
                     key={`${v.id}-${v.image}`}
                     src={v.image}
                     alt={v.name}
                     fill
-                    className="object-contain p-2.5 group-hover:scale-[1.03] transition-transform duration-300"
+                    className="object-contain p-2.5"
                     unoptimized
                   />
                 ) : (
@@ -243,7 +243,7 @@ export default function VehicleList({ initialVehicles }: VehicleListProps) {
                   {v.name}
                 </h3>
                 {v.badge && (
-                  <span className="rounded px-1.5 py-0.5 text-[10px] font-medium adm-badge-danger border shrink-0">
+                  <span className="rounded-md px-1.5 py-0.5 text-[10px] font-medium adm-badge-danger border shrink-0">
                     {v.badge}
                   </span>
                 )}

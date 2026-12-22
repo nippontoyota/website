@@ -15,13 +15,18 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
-    const folderType = (formData.get('type') as string) || 'vehicles'; // 'vehicles' | 'brochures'
+    const folderType = (formData.get('type') as string) || 'vehicles'; // 'vehicles' | 'brochures' | 'media'
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    const subDir = folderType === 'brochures' ? 'brochures' : 'vehicles';
+    const subDir =
+      folderType === 'brochures'
+        ? 'brochures'
+        : folderType === 'media'
+        ? 'media'
+        : 'vehicles';
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 

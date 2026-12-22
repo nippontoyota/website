@@ -1,38 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Montserrat, Caveat, Bebas_Neue } from "next/font/google";
+import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const dmSans = DM_Sans({
+  variable: "--font-tesla",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "700", "800", "900"],
+  weight: ["400", "500", "600"],
 });
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["700"],
-});
-
-const bebas = Bebas_Neue({
-  variable: "--font-bebas",
-  subsets: ["latin"],
-  weight: ["400"],
-});
-
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#050505",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {
@@ -70,6 +58,7 @@ export const metadata: Metadata = {
 
 import GlobalLeadModal from "@/components/GlobalLeadModal";
 import ExitIntentModal from "@/components/ExitIntentModal";
+import MotionProvider from "@/components/MotionProvider";
 
 export default function RootLayout({
   children,
@@ -79,12 +68,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${montserrat.variable} ${caveat.variable} ${bebas.variable} h-full antialiased overflow-x-hidden w-full bg-[#050505] text-white`}
+      className={`${dmSans.variable} ${jetbrainsMono.variable} h-full antialiased overflow-x-clip w-full bg-white text-zinc-900`}
     >
-      <body className="min-h-full flex flex-col font-sans text-white bg-[#050505] overflow-x-hidden w-full">
-        <GlobalLeadModal />
-        <ExitIntentModal />
-        {children}
+      <body className="min-h-full flex flex-col font-sans text-zinc-900 bg-white overflow-x-clip w-full">
+        <MotionProvider>
+          {children}
+          <GlobalLeadModal />
+          <ExitIntentModal />
+        </MotionProvider>
       </body>
     </html>
   );

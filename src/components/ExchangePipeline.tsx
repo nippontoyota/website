@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ArrowRight, Loader2, MapPin, Repeat } from 'lucide-react';
 import Image from 'next/image';
 import { cars } from './Vehicles'; // reusing cars data
+import { useLeadStore } from '@/store/useLeadStore';
 
 const LOCATIONS = [
   "Nettoor, Kochi",
@@ -41,6 +42,7 @@ const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: currentYear - 2010 + 1 }, (_, i) => currentYear - i);
 
 export default function ExchangePipeline() {
+  const { prefilledModel } = useLeadStore();
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -53,7 +55,7 @@ export default function ExchangePipeline() {
     currentMake: '',
     currentModel: '',
     currentYear: '',
-    targetCar: '',
+    targetCar: prefilledModel || '',
     location: '',
     name: '',
     phone: '',

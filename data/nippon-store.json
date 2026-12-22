@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T15:22:01.534Z",
+  "lastUpdated": "2026-12-21T11:34:38.355Z",
   "vehicles": [
     {
       "id": "glanza",
@@ -45,34 +45,39 @@
       ],
       "colors": [
         {
-          "id": "white",
-          "hex": "#F5F5F0",
-          "name": "Platinum White Pearl"
-        },
-        {
-          "id": "silver",
-          "hex": "#C0C0C0",
-          "name": "Silky Silver"
-        },
-        {
-          "id": "grey",
-          "hex": "#808080",
-          "name": "Celestial Grey"
+          "id": "red",
+          "hex": "#C41624",
+          "name": "Sportin Red"
         },
         {
           "id": "blue",
-          "hex": "#1A4D8F",
-          "name": "Enticing Blue"
+          "hex": "#1D4E89",
+          "name": "Insta Blue"
         },
         {
-          "id": "red",
-          "hex": "#CC0000",
-          "name": "Fiery Red"
+          "id": "silver",
+          "hex": "#C5C8CE",
+          "name": "Enticing Silver"
         },
         {
-          "id": "brown",
-          "hex": "#8B4513",
-          "name": "Earthy Brown"
+          "id": "grey",
+          "hex": "#64686E",
+          "name": "Gaming Grey"
+        },
+        {
+          "id": "white",
+          "hex": "#F5F5F0",
+          "name": "Cafe White"
+        },
+        {
+          "id": "teal",
+          "hex": "#1E5B5A",
+          "name": "Digital Teal Green"
+        },
+        {
+          "id": "black",
+          "hex": "#1A1E26",
+          "name": "Bluish Black"
         }
       ],
       "status": "AVAILABLE",
@@ -230,36 +235,55 @@
       ],
       "colors": [
         {
-          "id": "white",
-          "hex": "#F5F5F0",
-          "name": "Arctic White"
-        },
-        {
-          "id": "blue",
-          "hex": "#1D3D7A",
-          "name": "Opulent Blue"
-        },
-        {
-          "id": "grey",
-          "hex": "#70747A",
-          "name": "Grandeur Grey"
+          "id": "orange",
+          "hex": "#D9541E",
+          "name": "Lucent Orange"
         },
         {
           "id": "red",
-          "hex": "#C01020",
-          "name": "Blazing Red"
+          "hex": "#C41624",
+          "name": "Sportin Red"
+        },
+        {
+          "id": "white",
+          "hex": "#F5F5F0",
+          "name": "Cafe White"
+        },
+        {
+          "id": "silver",
+          "hex": "#C5C8CE",
+          "name": "Enticing Silver"
+        },
+        {
+          "id": "grey",
+          "hex": "#64686E",
+          "name": "Gaming Grey"
+        },
+        {
+          "id": "black",
+          "hex": "#1A1E26",
+          "name": "Bluish Black"
+        },
+        {
+          "id": "dual-rb",
+          "hex": "#C41624",
+          "name": "Sportin Red + Black",
+          "dualTone": true,
+          "secondaryHex": "#18181A"
+        },
+        {
+          "id": "dual-sb",
+          "hex": "#C5C8CE",
+          "name": "Enticing Silver + Black",
+          "dualTone": true,
+          "secondaryHex": "#18181A"
         },
         {
           "id": "dual-wb",
-          "hex": "#1D3D7A",
-          "name": "White + Blue",
-          "dualTone": true
-        },
-        {
-          "id": "dual-wr",
-          "hex": "#C01020",
-          "name": "White + Red",
-          "dualTone": true
+          "hex": "#F5F5F0",
+          "name": "Cafe White + Black",
+          "dualTone": true,
+          "secondaryHex": "#18181A"
         }
       ],
       "status": "AVAILABLE",
@@ -349,7 +373,6 @@
       ],
       "basePrice": "7.74 Lakhs*",
       "disclaimer": "Ex-showroom price, Kochi. Prices subject to change. Additional premium for dual-tone colours.",
-      "brochureUrl": "/brochures/urban-cruiser-taisor.pdf",
       "exShowroomRange": "₹7.74L – ₹13.04L",
       "onRoadKochiRange": "₹9.20L – ₹15.80L"
     },
@@ -397,27 +420,32 @@
       "colors": [
         {
           "id": "white",
-          "hex": "#F5F5F0",
+          "hex": "#F4F4EE",
           "name": "Platinum White Pearl"
         },
         {
           "id": "black",
-          "hex": "#1A1A1A",
+          "hex": "#18181A",
           "name": "Attitude Black"
         },
         {
-          "id": "silver",
-          "hex": "#C8C8C8",
-          "name": "Silver Metallic"
+          "id": "metal",
+          "hex": "#7A7D82",
+          "name": "Precious Metal"
         },
         {
           "id": "grey",
-          "hex": "#555555",
-          "name": "Graphite"
+          "hex": "#8C9296",
+          "name": "Cement Grey"
+        },
+        {
+          "id": "blue",
+          "hex": "#182D4E",
+          "name": "Dark Blue Metallic"
         },
         {
           "id": "red",
-          "hex": "#AA0020",
+          "hex": "#B81320",
           "name": "Emotional Red"
         }
       ],
@@ -475,7 +503,6 @@
       ],
       "basePrice": "46.17 Lakhs*",
       "disclaimer": "Ex-showroom price, Kochi. Prices subject to change.",
-      "brochureUrl": "/brochures/camry.pdf",
       "exShowroomRange": "₹46.17L – ₹48.50L",
       "onRoadKochiRange": "₹57.20L – ₹60.50L"
     },
@@ -522,34 +549,67 @@
       ],
       "colors": [
         {
+          "id": "blue",
+          "hex": "#1D549F",
+          "name": "Speedy Blue"
+        },
+        {
           "id": "white",
           "hex": "#F5F5F0",
-          "name": "Pearl White"
-        },
-        {
-          "id": "grey",
-          "hex": "#70747A",
-          "name": "Grandeur Grey"
-        },
-        {
-          "id": "blue",
-          "hex": "#1D3D7A",
-          "name": "Opulent Blue"
-        },
-        {
-          "id": "red",
-          "hex": "#C01020",
-          "name": "Blazing Red"
+          "name": "Cafe White"
         },
         {
           "id": "silver",
-          "hex": "#C0C0C0",
-          "name": "Metallic Silver"
+          "hex": "#C5C8CE",
+          "name": "Enticing Silver"
         },
         {
-          "id": "brown",
-          "hex": "#6B4226",
-          "name": "Earthen Brown"
+          "id": "grey",
+          "hex": "#64686E",
+          "name": "Gaming Grey"
+        },
+        {
+          "id": "red",
+          "hex": "#C41624",
+          "name": "Sportin Red"
+        },
+        {
+          "id": "midnight",
+          "hex": "#1B1B1E",
+          "name": "Midnight Black"
+        },
+        {
+          "id": "black",
+          "hex": "#111114",
+          "name": "Cave Black"
+        },
+        {
+          "id": "dual-bb",
+          "hex": "#1D549F",
+          "name": "Speedy Blue + Black",
+          "dualTone": true,
+          "secondaryHex": "#111114"
+        },
+        {
+          "id": "dual-rb",
+          "hex": "#C41624",
+          "name": "Sportin Red + Black",
+          "dualTone": true,
+          "secondaryHex": "#111114"
+        },
+        {
+          "id": "dual-sb",
+          "hex": "#C5C8CE",
+          "name": "Enticing Silver + Black",
+          "dualTone": true,
+          "secondaryHex": "#111114"
+        },
+        {
+          "id": "dual-wb",
+          "hex": "#F5F5F0",
+          "name": "Cafe White + Black",
+          "dualTone": true,
+          "secondaryHex": "#111114"
         }
       ],
       "status": "AVAILABLE",
@@ -688,28 +748,38 @@
       "colors": [
         {
           "id": "white",
-          "hex": "#F8F8F0",
+          "hex": "#F5F5EE",
           "name": "White Pearl Crystal Shine"
         },
         {
+          "id": "super-white",
+          "hex": "#FFFFFF",
+          "name": "Super White"
+        },
+        {
           "id": "silver",
-          "hex": "#BDBDBD",
-          "name": "Silver Metallic"
+          "hex": "#5C6066",
+          "name": "Grey Metallic"
+        },
+        {
+          "id": "bronze",
+          "hex": "#6E5B4B",
+          "name": "Avant-Garde Bronze"
         },
         {
           "id": "brown",
-          "hex": "#4A4040",
+          "hex": "#4A3E3B",
           "name": "Phantom Brown"
         },
         {
-          "id": "black",
-          "hex": "#1A1A1A",
-          "name": "Attitude Black"
+          "id": "sparkling-black",
+          "hex": "#23262C",
+          "name": "Sparkling Black Crystal Shine"
         },
         {
-          "id": "red",
-          "hex": "#C80000",
-          "name": "Super Red"
+          "id": "black",
+          "hex": "#161618",
+          "name": "Attitude Black"
         }
       ],
       "status": "AVAILABLE",
@@ -846,31 +916,11 @@
       ],
       "colors": [
         {
-          "id": "white",
-          "hex": "#F8F8F0",
-          "name": "Pearl White"
-        },
-        {
-          "id": "black",
-          "hex": "#1A1A1A",
-          "name": "Attitude Black"
-        },
-        {
-          "id": "red",
-          "hex": "#C80000",
-          "name": "Super Red"
-        },
-        {
           "id": "dual-wb",
-          "hex": "#1A1A1A",
-          "name": "White + Black",
-          "dualTone": true
-        },
-        {
-          "id": "dual-rb",
-          "hex": "#C80000",
-          "name": "Red + Black",
-          "dualTone": true
+          "hex": "#F5F5EE",
+          "name": "White Pearl Crystal Shine + Black",
+          "dualTone": true,
+          "secondaryHex": "#18181A"
         }
       ],
       "status": "AVAILABLE",
@@ -979,36 +1029,34 @@
       ],
       "colors": [
         {
+          "id": "red",
+          "hex": "#B81320",
+          "name": "Emotional Red"
+        },
+        {
           "id": "white",
-          "hex": "#F8F8F0",
+          "hex": "#F5F5EE",
           "name": "White Pearl Crystal Shine"
         },
         {
           "id": "silver",
-          "hex": "#C0C0C0",
+          "hex": "#C4C7CC",
           "name": "Silver Metallic"
         },
         {
+          "id": "super-white",
+          "hex": "#FFFFFF",
+          "name": "Super White"
+        },
+        {
           "id": "grey",
-          "hex": "#4A4A4A",
-          "name": "Graphite"
+          "hex": "#5C6066",
+          "name": "Grey Metallic"
         },
         {
-          "id": "red",
-          "hex": "#C80000",
-          "name": "Super Red"
-        },
-        {
-          "id": "dual-wg",
-          "hex": "#4A4A4A",
-          "name": "White + Grey",
-          "dualTone": true
-        },
-        {
-          "id": "dual-gb",
-          "hex": "#1A1A1A",
-          "name": "Grey + Black",
-          "dualTone": true
+          "id": "black",
+          "hex": "#18181A",
+          "name": "Attitude Black"
         }
       ],
       "status": "AVAILABLE",
@@ -1125,23 +1173,13 @@
       "colors": [
         {
           "id": "white",
-          "hex": "#F8F8F0",
-          "name": "White Pearl Crystal Shine"
+          "hex": "#F4F4EE",
+          "name": "Precious White Pearl"
         },
         {
           "id": "black",
-          "hex": "#1A1A1A",
+          "hex": "#18181A",
           "name": "Attitude Black"
-        },
-        {
-          "id": "bronze",
-          "hex": "#8B6B3D",
-          "name": "Copper Bronze"
-        },
-        {
-          "id": "grey",
-          "hex": "#404040",
-          "name": "Dark Grey"
         }
       ],
       "status": "AVAILABLE",
@@ -1244,18 +1282,18 @@
       "colors": [
         {
           "id": "white",
-          "hex": "#F8F8F0",
-          "name": "White Pearl Crystal Shine"
+          "hex": "#F4F4EE",
+          "name": "Platinum Pearl White"
         },
         {
           "id": "black",
-          "hex": "#1A1A1A",
-          "name": "Attitude Black"
+          "hex": "#161618",
+          "name": "Jet Black"
         },
         {
-          "id": "silver",
-          "hex": "#D0D0D0",
-          "name": "Precious Silver"
+          "id": "metal",
+          "hex": "#7A7D82",
+          "name": "Precious Metal"
         }
       ],
       "status": "AVAILABLE",
@@ -1358,29 +1396,29 @@
       ],
       "colors": [
         {
+          "id": "ageha",
+          "hex": "#1B2830",
+          "name": "Blackish Ageha Glass Flake"
+        },
+        {
           "id": "white",
-          "hex": "#F5F5F0",
+          "hex": "#F4F4EE",
           "name": "Platinum White Pearl"
         },
         {
           "id": "silver",
-          "hex": "#BDBDBD",
+          "hex": "#C4C7CC",
           "name": "Silver Metallic"
         },
         {
-          "id": "grey",
-          "hex": "#363636",
-          "name": "Midnight Storm"
-        },
-        {
-          "id": "brown",
-          "hex": "#6B4226",
-          "name": "Vintage Brown"
+          "id": "super-white",
+          "hex": "#FFFFFF",
+          "name": "Super White"
         },
         {
           "id": "black",
-          "hex": "#1A1A1A",
-          "name": "Attitude Black"
+          "hex": "#161618",
+          "name": "Attitude Black Mica"
         }
       ],
       "status": "AVAILABLE",
@@ -1518,24 +1556,29 @@
       ],
       "colors": [
         {
-          "id": "silver",
-          "hex": "#C0C0C0",
-          "name": "Silver Metallic"
-        },
-        {
           "id": "white",
-          "hex": "#F5F5F0",
+          "hex": "#F4F4EE",
           "name": "Platinum White Pearl"
         },
         {
-          "id": "brown",
-          "hex": "#4A3520",
-          "name": "Phantom Brown"
+          "id": "super-white",
+          "hex": "#FFFFFF",
+          "name": "Super White"
+        },
+        {
+          "id": "silver",
+          "hex": "#C4C7CC",
+          "name": "Silver Metallic"
         },
         {
           "id": "black",
-          "hex": "#1A1A1A",
-          "name": "Attitude Black"
+          "hex": "#161618",
+          "name": "Attitude Black Mica"
+        },
+        {
+          "id": "bronze",
+          "hex": "#6E5B4B",
+          "name": "Avant-Garde Bronze Metallic"
         }
       ],
       "status": "AVAILABLE",
@@ -1658,24 +1701,29 @@
       ],
       "colors": [
         {
-          "id": "white",
-          "hex": "#F5F5F0",
-          "name": "Pearl White"
-        },
-        {
-          "id": "silver",
-          "hex": "#C0C0C0",
-          "name": "Silver Metallic"
+          "id": "blue",
+          "hex": "#24508A",
+          "name": "Spunky Blue"
         },
         {
           "id": "brown",
-          "hex": "#5C4033",
-          "name": "Dignity Brown"
+          "hex": "#6D4C3D",
+          "name": "Rustic Brown"
         },
         {
-          "id": "blue",
-          "hex": "#1A4580",
-          "name": "Phoenix Blue"
+          "id": "grey",
+          "hex": "#72757B",
+          "name": "Iconic Grey"
+        },
+        {
+          "id": "white",
+          "hex": "#F5F5F0",
+          "name": "Cafe White"
+        },
+        {
+          "id": "silver",
+          "hex": "#C5C8CE",
+          "name": "Enticing Silver"
         }
       ],
       "status": "AVAILABLE",
@@ -1821,22 +1869,48 @@
         {
           "id": "white",
           "hex": "#F5F5F0",
-          "name": "Platinum White Pearl"
+          "name": "Cafe White"
         },
         {
-          "id": "blue",
-          "hex": "#1B3A8F",
-          "name": "Celestial Blue"
-        },
-        {
-          "id": "black",
-          "hex": "#1A1A1A",
-          "name": "Midnight Black"
+          "id": "red",
+          "hex": "#C41624",
+          "name": "Sportin Red"
         },
         {
           "id": "silver",
-          "hex": "#C5C5C5",
-          "name": "Metallic Silver"
+          "hex": "#C5C8CE",
+          "name": "Enticing Silver"
+        },
+        {
+          "id": "grey",
+          "hex": "#64686E",
+          "name": "Gaming Grey"
+        },
+        {
+          "id": "black",
+          "hex": "#1A1E26",
+          "name": "Bluish Black"
+        },
+        {
+          "id": "dual-gb",
+          "hex": "#6B7F6E",
+          "name": "Land Breeze Green + Black",
+          "dualTone": true,
+          "secondaryHex": "#1A1E26"
+        },
+        {
+          "id": "dual-wb",
+          "hex": "#F5F5F0",
+          "name": "Cafe White + Black",
+          "dualTone": true,
+          "secondaryHex": "#1A1E26"
+        },
+        {
+          "id": "dual-rb",
+          "hex": "#C41624",
+          "name": "Sportin Red + Black",
+          "dualTone": true,
+          "secondaryHex": "#1A1E26"
         }
       ],
       "status": "UPCOMING",
@@ -2140,6 +2214,116 @@
   ],
   "leads": [
     {
+      "id": "lead-1797611781783-jm2hm",
+      "createdAt": "2026-12-18T16:36:21.783+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1797611779483-vfyil",
+      "createdAt": "2026-12-18T16:36:19.484+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1796920841047-yp7hv",
+      "createdAt": "2026-12-10T16:40:41.047+00:00",
+      "name": "Muhas",
+      "phone": "8848666686",
+      "leadType": "EMI_CHECK",
+      "targetCar": "INNOVA HYCROSS (G CVT)",
+      "location": "Nettoor, Kochi",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS (G CVT)"
+    },
+    {
+      "id": "lead-1796829437589-uxg2c",
+      "createdAt": "2026-12-09T15:17:17.589+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1796829429537-ipi85",
+      "createdAt": "2026-12-09T15:17:09.537+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1796829408584-ny481",
+      "createdAt": "2026-12-09T15:16:48.584+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1796829402657-azo7e",
+      "createdAt": "2026-12-09T15:16:42.657+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1796637916657-msm6e",
+      "createdAt": "2026-12-07T10:05:16.657+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1796637878928-qekjg",
+      "createdAt": "2026-12-07T10:04:38.929+00:00",
+      "name": "Brochure Visitor",
+      "phone": "Online Download",
+      "leadType": "BROCHURE",
+      "targetCar": "INNOVA HYCROSS",
+      "extraInfo": "Downloaded INNOVA HYCROSS official PDF catalog",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: INNOVA HYCROSS"
+    },
+    {
+      "id": "lead-1796537779553-vbnst",
+      "createdAt": "2026-12-06T06:16:19.553+00:00",
+      "name": "alan ",
+      "phone": "8086131320",
+      "leadType": "EMI_CHECK",
+      "targetCar": "URBAN CRUISER HYRYDER (G CVT)",
+      "location": "Ayyanthole, Thrissur",
+      "status": "NEW",
+      "notes": "Submitted via website form. Target: URBAN CRUISER HYRYDER (G CVT)"
+    },
+    {
       "id": "lead-1796031132741-97b97",
       "createdAt": "2026-11-30T09:32:12.741+00:00",
       "name": "Ashish Negi",
@@ -2407,7 +2591,7 @@
       "label": "Facebook",
       "order": 2,
       "handle": "Nippon Toyota Kerala",
-      "enabled": true,
+      "enabled": false,
       "platform": "facebook"
     },
     {
@@ -2446,5 +2630,36 @@
       "enabled": false,
       "platform": "x"
     }
-  ]
+  ],
+  "siteContent": {
+    "hero": {
+      "headline": "Drive Beyond Real",
+      "subheadline": "Kerala's Toyota lineup with transparent on-road pricing and doorstep test drives.",
+      "primaryCtaLabel": "Explore Lineup",
+      "secondaryCtaLabel": "Book Test Drive",
+      "videoUrl": "/uploads/media/toyota-video-567753.mp4",
+      "posterUrl": "/hero-poster.jpg"
+    },
+    "lineup": {
+      "heading": "Model Lineup"
+    },
+    "callback": {
+      "heading": "Request a Callback",
+      "subheadline": "Kochi & Kerala advisors for on-road pricing, test drives, and trade-ins.",
+      "phone": "+91 484 717 0000",
+      "hours": "Mon – Sat · 9:00 AM – 7:00 PM",
+      "branchesLabel": "7 showrooms across Kerala",
+      "ctaLabel": "Request Callback"
+    },
+    "footer": {
+      "companyTitle": "Nippon Toyota",
+      "legalName": "Nippon Motor Corporation (P) Ltd.",
+      "addressLine1": "XIX/9C, Nippon Towers, NH-544, HMT Junction,",
+      "addressLine2": "Kalamassery, Kochi – 683104, Kerala, India",
+      "email": "nippon@nippontoyota.com",
+      "phone1": "+91 48471 70000",
+      "phone2": "+91 97447 12345",
+      "bottomBarText": "Nippon Motor Corporation (P) Ltd. · Official Toyota Dealership, Kerala"
+    }
+  }
 }

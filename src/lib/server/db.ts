@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import { carDetails } from '@/data/carDetails';
 import { getSupabaseClient } from '@/lib/server/supabase';
 import {
@@ -12,6 +13,8 @@ import {
   RegionalRTOConfig,
   SocialLink,
 } from '@/lib/types/admin';
+import type { PublicStoreData } from '@/lib/types/publicStore';
+import { DEFAULT_SITE_CONTENT, mergeSiteContent } from '@/lib/defaultSiteContent';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const STORE_FILE = path.join(DATA_DIR, 'nippon-store.json');
@@ -339,6 +342,7 @@ function buildInitialStoreData(): NipponStoreData {
     leads: INITIAL_LEADS,
     rtoConfig: INITIAL_RTO_CONFIG,
     socialLinks: INITIAL_SOCIAL_LINKS,
+    siteContent: DEFAULT_SITE_CONTENT,
   };
 }
 
@@ -346,6 +350,18 @@ function buildInitialStoreData(): NipponStoreData {
 let memoryCache: NipponStoreData | null = null;
 let lastCacheFetchTime = 0;
 const CACHE_TTL_MS = 10000; // 10 seconds
+
+export const PUBLIC_STORE_CACHE_TAG = 'public-store';
+
+export function invalidatePublicStoreCache(): void {
+  try {
+    revalidateTag(PUBLIC_STORE_CACHE_TAG, { expire: 0 });
+    revalidatePath('/', 'layout');
+    revalidatePath('/vehicles/[slug]', 'page');
+  } catch {
+    // Safe no-op when invoked outside a Next.js request context
+  }
+}
 
 interface SupabaseLeadRow {
   id: string;
@@ -392,7 +408,7 @@ export async function getStoreData(forceFresh = false): Promise<NipponStoreData>
 
     if (!fs.existsSync(STORE_FILE)) {
       const initial = buildInitialStoreData();
-      await saveStoreData(initial);
+      await saveStoreData(initial, false);
       parsed = initial;
     } else {
       const raw = await fs.promises.readFile(STORE_FILE, 'utf-8');
@@ -429,9 +445,10 @@ export async function getStoreData(forceFresh = false): Promise<NipponStoreData>
       parsed.socialLinks = INITIAL_SOCIAL_LINKS;
       needsResave = true;
     }
+    parsed.siteContent = mergeSiteContent(parsed.siteContent);
 
     if (needsResave) {
-      await saveStoreData(parsed);
+      await saveStoreData(parsed, false);
     }
   } catch (error) {
     console.error('Error reading nippon store, falling back to initial data:', error);
@@ -463,6 +480,7 @@ export async function getStoreData(forceFresh = false): Promise<NipponStoreData>
         if (cfg.branches && Array.isArray(cfg.branches)) parsed.branches = cfg.branches;
         if (cfg.rtoConfig) parsed.rtoConfig = cfg.rtoConfig;
         if (cfg.socialLinks && Array.isArray(cfg.socialLinks)) parsed.socialLinks = cfg.socialLinks;
+        if (cfg.siteContent) parsed.siteContent = mergeSiteContent(cfg.siteContent);
       }
 
       if (!leadsRes.error && Array.isArray(leadsRes.data)) {
@@ -479,7 +497,10 @@ export async function getStoreData(forceFresh = false): Promise<NipponStoreData>
   return parsed;
 }
 
-export async function saveStoreData(data: NipponStoreData): Promise<void> {
+export async function saveStoreData(
+  data: NipponStoreData,
+  revalidatePublic = true
+): Promise<void> {
   data.lastUpdated = new Date().toISOString();
   memoryCache = data;
   lastCacheFetchTime = Date.now();
@@ -510,6 +531,7 @@ export async function saveStoreData(data: NipponStoreData): Promise<void> {
           branches: data.branches,
           rtoConfig: data.rtoConfig,
           socialLinks: data.socialLinks,
+          siteContent: mergeSiteContent(data.siteContent),
         },
         updated_at: data.lastUpdated,
       });
@@ -517,6 +539,77 @@ export async function saveStoreData(data: NipponStoreData): Promise<void> {
       console.warn('Failed to sync config to Supabase:', err);
     }
   }
+
+  if (revalidatePublic) {
+    invalidatePublicStoreCache();
+  }
+}
+
+async function fetchPublicStoreFromOrigin(): Promise<PublicStoreData> {
+  const initial = buildInitialStoreData();
+  let config: Partial<NipponStoreData> = {};
+
+  try {
+    if (fs.existsSync(STORE_FILE)) {
+      const raw = await fs.promises.readFile(STORE_FILE, 'utf-8');
+      config = JSON.parse(raw) as Partial<NipponStoreData>;
+    }
+  } catch (error) {
+    console.warn('Error reading local store for public cache, using defaults:', error);
+  }
+
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { data: configRow } = await supabase
+        .from('nippon_config')
+        .select('data')
+        .eq('id', 'main_store')
+        .maybeSingle();
+
+      if (configRow?.data) {
+        const cfg = configRow.data as Partial<NipponStoreData>;
+        config = { ...config, ...cfg };
+      }
+    } catch (sbErr) {
+      console.warn('Supabase public config fetch skipped, using local cache:', sbErr);
+    }
+  }
+
+  const heroCards = (config.heroCards && Array.isArray(config.heroCards)
+    ? config.heroCards
+    : initial.heroCards
+  ).filter((c) => c.enabled);
+
+  const socialLinks = (config.socialLinks && Array.isArray(config.socialLinks)
+    ? config.socialLinks
+    : initial.socialLinks || INITIAL_SOCIAL_LINKS
+  ).filter((s) => s.enabled);
+
+  return {
+    version: config.version || initial.version,
+    lastUpdated: config.lastUpdated || initial.lastUpdated,
+    vehicles: config.vehicles && Array.isArray(config.vehicles) ? config.vehicles : initial.vehicles,
+    heroCards,
+    campaigns: config.campaigns || initial.campaigns,
+    branches: config.branches && Array.isArray(config.branches) ? config.branches : initial.branches,
+    rtoConfig: config.rtoConfig || initial.rtoConfig || INITIAL_RTO_CONFIG,
+    socialLinks,
+    siteContent: mergeSiteContent(config.siteContent),
+  };
+}
+
+const getCachedPublicStoreInner = unstable_cache(
+  fetchPublicStoreFromOrigin,
+  ['nippon-public-store-v1'],
+  {
+    tags: [PUBLIC_STORE_CACHE_TAG],
+    revalidate: 300,
+  }
+);
+
+export async function getPublicStoreData(): Promise<PublicStoreData> {
+  return getCachedPublicStoreInner();
 }
 
 // Helpers for specific modules
@@ -583,7 +676,7 @@ export async function addLead(leadData: Omit<LeadRecord, 'id' | 'createdAt' | 's
   };
 
   store.leads.unshift(newLead); // Newest leads first
-  await saveStoreData(store);
+  await saveStoreData(store, false);
 
   // Sync to Supabase table
   const supabase = getSupabaseClient();
@@ -618,7 +711,7 @@ export async function updateLead(id: string, update: Partial<LeadRecord>): Promi
   }
 
   store.leads[index] = { ...store.leads[index], ...update };
-  await saveStoreData(store);
+  await saveStoreData(store, false);
 
   // Sync update to Supabase
   const supabase = getSupabaseClient();
@@ -642,7 +735,7 @@ export async function updateLead(id: string, update: Partial<LeadRecord>): Promi
 export async function deleteLead(id: string): Promise<void> {
   const store = await getStoreData();
   store.leads = store.leads.filter((l) => l.id !== id);
-  await saveStoreData(store);
+  await saveStoreData(store, false);
 
   // Sync deletion to Supabase
   const supabase = getSupabaseClient();
